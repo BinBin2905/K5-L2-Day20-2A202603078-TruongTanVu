@@ -1,0 +1,179 @@
+{
+  "cvat_release": "v2.81.0",
+  "cvat_revision": "fcd72d43ad5f791974d6d1e57ee9d0d9886a2a51",
+  "test_scope": "offline XML parser and track binding",
+  "sources": {
+    "format": {
+      "url": "https://raw.githubusercontent.com/cvat-ai/cvat/fcd72d43ad5f791974d6d1e57ee9d0d9886a2a51/cvat/apps/dataset_manager/formats/cvat.py",
+      "sha256": "c000a8bfe5d929d19a621d510fb3ce050ad55380e028572986790b853a13b99a"
+    },
+    "bindings": {
+      "url": "https://raw.githubusercontent.com/cvat-ai/cvat/fcd72d43ad5f791974d6d1e57ee9d0d9886a2a51/cvat/apps/dataset_manager/bindings.py",
+      "sha256": "dee6d4adde277241478ed059353c4a056391dd9c5e4d46739a08e375818d9356"
+    }
+  },
+  "files": {
+    "cvat_export/day20_c01_ann1.xml": {
+      "sha256": "7784ddb9f9ec4b97a8b02c3e160e9907cca0a3cd85b00c117a6331a11d457d6f",
+      "tracks": 10,
+      "visible_keyframes": 123,
+      "outside_keyframes": 7
+    },
+    "cvat_export/day20_c02_ann1.xml": {
+      "sha256": "fb9b1f19d6ff705e252a0a13313be55f227b459efd3bfc9c6c9c731818ba4afd",
+      "tracks": 11,
+      "visible_keyframes": 220,
+      "outside_keyframes": 0
+    },
+    "cvat_export/day20_c03_ann1.xml": {
+      "sha256": "c4d94d28702ee10d262505b171dd8efe13821dddcb0cdcfd611ccf9f6596f684",
+      "tracks": 6,
+      "visible_keyframes": 116,
+      "outside_keyframes": 1
+    },
+    "cvat_export/day20_c04_ann1.xml": {
+      "sha256": "52a20b88b87a17c95f3a496b94373c7f6e3923d3d6aad118f62de8bcd2ddd866",
+      "tracks": 5,
+      "visible_keyframes": 100,
+      "outside_keyframes": 0
+    },
+    "cvat_export/day20_c05_ann1.xml": {
+      "sha256": "bc3b8f02481bdfc71f50403ff0250d472ebc3a55ccd5fe0e9155467db4b3f6bc",
+      "tracks": 2,
+      "visible_keyframes": 40,
+      "outside_keyframes": 0
+    },
+    "cvat_export/day20_c06_ann1.xml": {
+      "sha256": "d7c637cb4c57e2e3211639b2a912b67c05268eef4c4cac5b23763e52db80aeb0",
+      "tracks": 4,
+      "visible_keyframes": 64,
+      "outside_keyframes": 1
+    },
+    "cvat_export/day20_c07_ann1.xml": {
+      "sha256": "97789b9b551d79c96ba3dfb0c772ae1301593e7259fc081e025e8bfab868cfcf",
+      "tracks": 15,
+      "visible_keyframes": 171,
+      "outside_keyframes": 11
+    },
+    "cvat_export/day20_c08_ann1.xml": {
+      "sha256": "6593820020afb5bfa7ab7a20e1dc062ce3310af5ae509b68ce377bb540c51512",
+      "tracks": 6,
+      "visible_keyframes": 120,
+      "outside_keyframes": 0
+    },
+    "cvat_export/day20_c09_ann1.xml": {
+      "sha256": "17e6dc605172d22be2a13d25aeb52a769155b2487eefdc1233c9a385fb689d25",
+      "tracks": 3,
+      "visible_keyframes": 53,
+      "outside_keyframes": 1
+    },
+    "cvat_export/day20_c10_ann1.xml": {
+      "sha256": "b01307ae9d877d77b45df9f88f6051670dcd2e05f517175aded6dbe7488f7433",
+      "tracks": 3,
+      "visible_keyframes": 60,
+      "outside_keyframes": 0
+    },
+    "rounds/v0/day20_c02_ann1.xml": {
+      "sha256": "4b12c036d08cea116bd34ed15dab40019a950a3d9a30498670270aecf20806c0",
+      "tracks": 11,
+      "visible_keyframes": 220,
+      "outside_keyframes": 0
+    },
+    "rounds/v0/day20_c06_ann1.xml": {
+      "sha256": "e351339a7790a1730bd245abaefd86aa6ca44001f97714f7be37070c68192c95",
+      "tracks": 4,
+      "visible_keyframes": 66,
+      "outside_keyframes": 1
+    },
+    "rounds/v1/day20_c02_ann1.xml": {
+      "sha256": "fb9b1f19d6ff705e252a0a13313be55f227b459efd3bfc9c6c9c731818ba4afd",
+      "tracks": 11,
+      "visible_keyframes": 220,
+      "outside_keyframes": 0
+    },
+    "rounds/v1/day20_c06_ann1.xml": {
+      "sha256": "d7c637cb4c57e2e3211639b2a912b67c05268eef4c4cac5b23763e52db80aeb0",
+      "tracks": 4,
+      "visible_keyframes": 64,
+      "outside_keyframes": 1
+    },
+    "trials/day20_c01_f01_trial.xml": {
+      "sha256": "f3f4a21c232b115632f9944b02ffe961ffe32ee0633f126b32460e17485b8ca4",
+      "tracks": 10,
+      "visible_keyframes": 10,
+      "outside_keyframes": 10
+    },
+    "trials/day20_c02_f06_trial.xml": {
+      "sha256": "dded378cc6c931eef05b82be05804c6f4986ac0bec640285b6b0fd42ecb596b2",
+      "tracks": 11,
+      "visible_keyframes": 11,
+      "outside_keyframes": 11
+    },
+    "trials/day20_c06_f03_trial.xml": {
+      "sha256": "ed40008d4f51b714f5c51884e552963fb7b8467d189a28881c9786c11d8c2a6a",
+      "tracks": 4,
+      "visible_keyframes": 4,
+      "outside_keyframes": 4
+    },
+    "prelabel_cvat/day20_c01_prelabel.xml": {
+      "sha256": "546e002521fc2f5178e0ef87ee1cea95f89985389593153ea48dc6d51212be1a",
+      "tracks": 80,
+      "visible_keyframes": 204,
+      "outside_keyframes": 84
+    },
+    "prelabel_cvat/day20_c02_prelabel.xml": {
+      "sha256": "096f7ff25627917bf9a1051f9ee6e797e6eb61fab652dfba001092a0ea7076e8",
+      "tracks": 40,
+      "visible_keyframes": 438,
+      "outside_keyframes": 26
+    },
+    "prelabel_cvat/day20_c03_prelabel.xml": {
+      "sha256": "104144fd3223fc26b62f0a8d95c157f5fb4745dcb44b04934b062f1fb0c55319",
+      "tracks": 8,
+      "visible_keyframes": 65,
+      "outside_keyframes": 5
+    },
+    "prelabel_cvat/day20_c04_prelabel.xml": {
+      "sha256": "95ea222bec2e161bc47781d4f1480c1d6a51372a82d5ff698efbf943c4c5f560",
+      "tracks": 34,
+      "visible_keyframes": 227,
+      "outside_keyframes": 35
+    },
+    "prelabel_cvat/day20_c05_prelabel.xml": {
+      "sha256": "c083d5272946d0ec928a17fca17c7c321c0f537e4734f857e5dc055c91464172",
+      "tracks": 3,
+      "visible_keyframes": 23,
+      "outside_keyframes": 2
+    },
+    "prelabel_cvat/day20_c06_prelabel.xml": {
+      "sha256": "4e3810cc3858724fecf289434d52568cf1bf3b2d3023f56e71934cc215eac153",
+      "tracks": 26,
+      "visible_keyframes": 51,
+      "outside_keyframes": 24
+    },
+    "prelabel_cvat/day20_c07_prelabel.xml": {
+      "sha256": "fa64576ffdc1be951944bd58dcf151000edf7250ed7f571315899d9701cf7399",
+      "tracks": 125,
+      "visible_keyframes": 193,
+      "outside_keyframes": 124
+    },
+    "prelabel_cvat/day20_c08_prelabel.xml": {
+      "sha256": "4bb4f6c2c199d54509a7d9c0777c3bf65cc93b47f75f486745c95880a850c46f",
+      "tracks": 36,
+      "visible_keyframes": 312,
+      "outside_keyframes": 29
+    },
+    "prelabel_cvat/day20_c09_prelabel.xml": {
+      "sha256": "0dc563e040b119294bf6011f4bccab2986da278b4ec3ddb6c497cc0fa100131c",
+      "tracks": 36,
+      "visible_keyframes": 60,
+      "outside_keyframes": 32
+    },
+    "prelabel_cvat/day20_c10_prelabel.xml": {
+      "sha256": "2d54b9ef62ded8d621fab8ad6265f250b4d2aa95f3ff9de25a2db2eab7f91716",
+      "tracks": 16,
+      "visible_keyframes": 54,
+      "outside_keyframes": 14
+    }
+  }
+}

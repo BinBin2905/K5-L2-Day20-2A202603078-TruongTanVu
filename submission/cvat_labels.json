@@ -1,0 +1,117 @@
+[
+  {
+    "name": "drivable",
+    "color": "#ac73ed",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "area_type",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "direct",
+        "values": [
+          "direct",
+          "alternative"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "lane",
+    "color": "#36ddf5",
+    "type": "polyline",
+    "attributes": [
+      {
+        "name": "position",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "L1",
+        "values": [
+          "L1",
+          "R1",
+          "L2",
+          "R2",
+          "other"
+        ]
+      },
+      {
+        "name": "style",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "solid",
+        "values": [
+          "solid",
+          "dashed"
+        ]
+      },
+      {
+        "name": "color",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "white",
+        "values": [
+          "white",
+          "yellow",
+          "other"
+        ]
+      },
+      {
+        "name": "kind",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "single",
+        "values": [
+          "single",
+          "double"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "road_curb",
+    "color": "#ffcc51",
+    "type": "polyline",
+    "attributes": []
+  },
+  {
+    "name": "traffic_light",
+    "color": "#9ce969",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "color",
+        "mutable": true,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "unknown",
+          "red",
+          "yellow",
+          "green",
+          "off"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "traffic_sign",
+    "color": "#ff78a8",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "group",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "other",
+        "values": [
+          "other",
+          "prohibitory",
+          "mandatory",
+          "warning",
+          "information",
+          "supplementary"
+        ]
+      }
+    ]
+  }
+]
