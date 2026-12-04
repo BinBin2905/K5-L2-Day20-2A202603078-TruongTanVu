@@ -252,7 +252,7 @@ def main(argv=None) -> int:
     browsers = find_browsers()
     if not browsers:
         print("❌ Không tìm thấy Chrome/Edge — không xuất PDF được.\n"
-              "  或用 pandoc: pandoc file.md -o file.pdf -V geometry:margin=1.3cm")
+              "  Hoặc dùng pandoc: pandoc file.md -o file.pdf -V geometry:margin=1.3cm")
         return 1
 
     workdir = Path(tempfile.mkdtemp(prefix="day20_pdf_"))

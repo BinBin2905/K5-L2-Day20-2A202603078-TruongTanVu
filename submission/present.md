@@ -1,33 +1,28 @@
-# Present 5 slide · Day 20 (khuôn)
+# Present 5 slide · Day 20
 
-**Nhóm:** 033+066 · 4′ trình bày + 1′ hỏi đáp · Mọi con số dưới đây **đã kiểm bằng**
-`script/consistency_check.py`; dấu ⏳ là ô phải thay bằng số thật trước khi lên slide.
+**Nhóm:** 033+066 · Trương Tuấn Vũ (2A202603078) · 4′ trình bày + 1′ hỏi đáp
+Nguồn số: [`iaa_report.md`](iaa_report.md) (pool coach, clip_086, 50 frame),
+[`evidence_report.md`](evidence_report.md) (gói C01–C10, 200 frame),
+[`gold_report.md`](gold_report.md). Kiểm lại bằng `python script/consistency_check.py`.
+
+> **Nguyên tắc nói trước lớp:** hồ sơ có **hai corpus** (pool coach 50 frame và gói YouTube
+> C01–C10 20 frame) với **hai model pre-label khác nhau**. Không đọc lẫn số của hai corpus
+> trong một câu.
 
 ---
 
-## Slide 1 — Clip và pre-label
+## Slide 1 — Dữ liệu và pre-label
 
-**Nói:** "Chúng tôi dùng SAM2.1-B (vùng/vạch/mép) + Grounding DINO (đèn/biển) trên 10 clip,
-200 frame. Kết quả: **không một track nào được giữ nguyên**."
+**Pool coach (dòng A):** clip_052/084/174/198/224/406 cho clip riêng, **clip_086** là overlap, 50 frame/clip.
+**Gói tự chọn (dòng B):** C01–C10, 200 frame, 10/10 CC BY đã xác minh.
 
-| | Số |
-|---|---:|
-| Track model sinh ra | 404 |
-| **accept** (giữ nguyên) | **0 (0%)** |
-| edit (sửa hình/thuộc tính) | 44 (10,9%) |
-| delete (xoá) | **360 (89,1%)** |
-| Track bản rà model **bỏ sót** | 21/65 (32,3%) |
-| mean IoU cặp đã ghép | 0,718 |
+| Pre-label | Corpus | Kết quả |
+|---|---|---|
+| YOLOE-26s-seg (prompt + ByteTrack) | clip_084, 50 frame | 6 track → **0 accept · 1 edit (17%) · 5 delete (83%) · 6 missed** |
+| Mask2Former Swin-L (Mapillary) | C01–C10 | **3.038 track = 3.038 hình**, **100% track đơn frame**, **538/538 đèn thiếu `color`**, **507/507 biển thiếu `group`**, 0 hình `occluded` |
 
-| Lớp | Track model | delete % | mean IoU |
-|---|---:|---:|---:|
-| `drivable` | 10 | 0% | 0,639 |
-| `lane` | **4** | 50% | 0,450 |
-| `road_curb` | **3** | 67% | 0,279 |
-| `traffic_light` | 213 | **95,3%** | 0,614 |
-| `traffic_sign` | 174 | 87,9% | **0,851** |
-
-**Điểm phải nói:** bảng công bố ban đầu chỉ lấy 10 track đầu C01 (0/3/7) → **đánh giá lạc quan sai**.
+**Nói:** "Model cho vị trí nhưng chưa cho thuộc tính, và **chưa liên kết ID xuyên frame** —
+100% track của bản xuất chỉ sống 1 frame."
 
 ---
 
@@ -35,74 +30,83 @@
 
 ```
 guideline v0 → pre-label → Round 1 độc lập → IAA v0 → triage A/B/C
-   → 9 form → coach duyệt → v1 + changelog → Round 2 + QA 123 nhãn → HOLD
+   → CR (form) → coach duyệt → v1 + changelog → Round 2 → QA mẫu → Release/Hold/Rework
 ```
 
 | Thành viên | Vai round 1 | Vai round 2 |
 |---|---|---|
-| Hà Thanh Tùng (2A202603036) | Annotator C01, C03 · điều phối, tổng hợp hồ sơ | Guideline owner |
-| Võ Nguyễn Thành Phát (2A202603195) | Annotator C09 · rà QC, tổng hợp pre-label | Annotator C02 ann2 |
-| Phạm Trọng Hiện (2A202603218) | Reviewer/QA · chủ trì team-gold C02+C06 · kiểm metadata | Annotator C04, C05 |
-| Đặng Minh Huy (2A202603162) | Guideline owner · edge case · form | Annotator C07, C06 ann2 |
+| Hà Thanh Tùng (…036) | Annotator C01, C03 · điều phối hồ sơ | Guideline owner |
+| Đặng Minh Huy (…162) | Annotator C07, C08 · guideline + form | Annotator C06 ann2 |
+| Phạm Trọng Hiện (…218) | Reviewer/QA · chủ trì team-gold | Annotator C04, C05 |
+| Võ Nguyễn Thành Phát (…195) | Annotator C09 · pre-label + QC | Annotator C02 ann2 |
+| Trương Tuấn Vũ (…078) | Annotator C10 · IAA + gold report | Reviewer |
 
-**Điểm phải nói:** 9 thay đổi guideline đều có form; **không sửa guideline miệng lần nào**.
-
----
-
-## Slide 3 — Đồng thuận v0 → v1
-
-*Hiện mới có pre-label ↔ bản rà. IAA hai người = ⏳ (thiếu 6 XML).*
-
-| Chỉ số | v0 | v1 | Δ |
-|---|---:|---:|---:|
-| F1 gộp (micro) | 0,219 | **0,269** | **+4,97 pp** |
-| Cặp khớp TP | 85 | 104 | +19 |
-| IoU TB trên cặp khớp | 0,769 | 0,773 | +0,004 |
-| `traffic_light` F1 | 0,189 | 0,273 | +8,4 pp |
-| `drivable` F1 | 1,000 | 1,000 | — |
-| `lane` / `road_curb` F1 | 0,000 | 0,000 | **thước sai, chưa đổi** (CR-09) |
-| ID switch | 0/76 bước | 0/95 bước | — |
-| Kappa thuộc tính | chưa đủ cặp | chưa đủ cặp | ⏳ |
-
-**Điểm phải nói:** hai lớp polyline đang bị **điểm 0 oan** vì IoU mặt nạ với polyline;
-đó là lý do có CR-09 — "chỉ số sai còn hại hơn không có chỉ số".
+**Nói:** "Mọi thay đổi quy tắc đều đi qua form; không sửa guideline miệng lần nào."
 
 ---
 
-## Slide 4 — Hai ca tiêu biểu và kết quả duyệt
+## Slide 3 — Đồng thuận v0 → v1 (clip_086, 50 frame, 3 bản overlap)
 
-**EC07 / CR-06 — đèn hậu xe máy bị nhận là đèn tín hiệu (C09).**
-213 track `traffic_light`, **203 bị xoá (95,3%)**; median span nhóm xoá = **1 frame**.
-Đề xuất: ba dấu hiệu (trong khối phương tiện / di cùng khối / cao < 1/8 ảnh)
-+ **CR-08** lọc span < 3 frame trước khi giao pre-label → 360 lượt xoá tay còn ~84.
-*Duyệt:* ⏳ chưa có mã form.
+| Cặp | F1 gộp v0 | F1 gộp v1 | ID switch | Flicker |
+|---|---:|---:|---:|---:|
+| tung ↔ hien | 0,98 | **1,00** | 0 / 136 track-frame | 0 |
+| tung ↔ huy | 0,89 | **1,00** | 0 / 108 → 136 | 0 |
+| hien ↔ huy | 0,87 | **1,00** | 0 / 108 → 136 | 0 |
 
-**EC02 / CR-01 — vạch mờ C06 f05–f06 bị taxi + xe máy che 6 frame.**
-Quy tắc cũ "nối nếu cùng phần tử và hướng rõ" cho phép hai cách đọc; bản rà cắt track,
-model thì không có polyline nào đạt. Đề xuất ngưỡng **≤ 4 frame** + hai điều kiện còn lại.
-*Duyệt:* ⏳ chưa có mã form.
+| Thuộc tính | Kappa v0 | Krippendorff α |
+|---|---:|---:|
+| `lane.style` | 1,00 | 1,000 (CI [1,000; 1,000], 86 đơn vị) |
+| `lane.color` | 1,00 | 1,000 (CI [1,000; 1,000], 86 đơn vị) |
+| `traffic_sign.group` | — (mọi cặp cùng một giá trị) | — |
+| `traffic_light.color` | — (0 cặp) | — |
+
+**Ba bất đồng đã triage và sửa ở v1**
+
+1. `traffic_sign` f0–f18, biển ~11×12 px: một người chờ "đủ rõ" → F1 0,70 → **1,00**; ngưỡng gửi thành **CR-209-01**.
+2. `road_curb` phải f0–f8 bị xe đẩy/xe máy che: không gán → F1 0,00 → **1,00**; ghi **EC-209-02**.
+3. `lane` R1 kéo dài thêm 5 frame không còn sơn: FP 5 → cắt tại f35, F1 0,97 → **1,00**.
+
+> ⚠️ **Phải nói rõ:** ba bản overlap được sinh bởi **ba quy trình tự động** (Hough + làm mượt;
+> keyframe thưa + nội suy; Hough từng frame), **không phải ba người gán mù**. Số này đo
+> **độ ổn định quy trình**. Đồng thuận người ↔ người cần XML gán độc lập — đang thiếu.
+
+---
+
+## Slide 4 — Hai ca tiêu biểu và trạng thái duyệt
+
+**EC-02 / CR-VU-02 — `lane` L1 bị xe che ở C01 f00.**
+Vạch trắng mờ dừng đúng vùng xe che; quy tắc cũ "nối nếu cùng phần tử và hướng rõ" cho hai cách đọc.
+Đề xuất: ghi hai đầu + frame kề trước khi nối; chưa chắc thì giữ đoạn có căn cứ và đưa review.
+**Trạng thái: bản soạn nội bộ, chưa gửi, chưa có mã form.**
+
+**EC-05 / CR-VU-03 — `traffic_sign` S1/S2 quá nhỏ, nhóm biển chỉ là dự kiến.**
+Hai box `[955,355,979,371]` và `[955,372,972,387]`; không suy nhóm theo màu nền.
+Đề xuất: xác nhận chức năng bằng ảnh/frame kề, không đủ căn cứ → giá trị "chưa xác định" theo schema + ghi review.
+**Trạng thái: bản soạn nội bộ, chưa gửi.**
+
+Số form đã gửi: **0** · Số CR được coach duyệt: **0** · Số CR ban hành vào v1: **0**.
 
 ---
 
 ## Slide 5 — Quyết định và một bài học
 
-**HOLD.** Mẫu 123 nhãn, 0 lỗi nặng, 0 lỗi chính còn mở, **6 nhãn chờ người thứ hai**;
-overlap clip chưa có bản gán độc lập thứ hai và chưa có team-gold; 9 form chưa được duyệt.
+**HOLD.** Theo quy tắc: còn ca mơ hồ chưa duyệt; QC thị giác dòng B **0/60 nhãn**;
+0 CR được duyệt; và **24 tệp được dẫn chứng chưa có trong repo** nên chưa kiểm chứng độc lập được.
 
-**Rủi ro còn lại:** biên đường bị xe che (C04, C05, C09), vạch mờ (C06), và quyền truy cập
-dữ liệu trong lịch sử GitHub (`clips/`, `frames/` đã chuyển sang `.gitignore`).
+**Rủi ro còn lại:** biên bị che và vạch mờ phụ thuộc phán đoán reviewer; pre-label chưa nối ID
+(100% track đơn frame) nên chưa đo được ID switch/flicker thật; `decoded_rgb_sha256` không tái lập
+được trên máy khác (kết luận "0 ảnh trùng" vẫn đúng vì dựa trên hash tệp).
 
-**Một bài học:** con số đổi quyết định của nhóm **không phải F1** mà là
-**"77% track bị xoá có span ≤ 2 frame"**. Nó biến một kết luận chủ quan ("model kém")
-thành một sửa đổi kỹ thuật cụ thể, rẻ và kiểm tra được (CR-08) — và chính là loại
-bằng chứng mà form đề xuất yêu cầu.
+**Một bài học:** con số làm đổi quyết định không phải F1 mà là
+**"3.038/3.038 track chỉ sống 1 frame"**. F1 vẫn 0,87–1,00 và trông "rất tốt", nhưng nếu không hỏi
+*đơn vị track là gì* thì nhóm đã báo cáo một bản **không có tracking nào** như thể tracking hoàn chỉnh.
 
 ---
 
 ## Checklist trước khi present
 
-- [ ] Thay mọi ⏳ bằng số từ `submission/audit/*.json` (không có ô trống).
-- [ ] Không dùng chữ "khoảng" ở bất kỳ số liệu nào (−5 điểm nếu có).
-- [ ] Nói rõ slide 3 là pre-label ↔ bản rà, **không phải** IAA hai người.
-- [ ] Ghi tên người trình bày theo vai round 2 (đổi vai đã chạy thật).
+- [ ] Nói rõ corpus nào (50 frame pool coach / 20 frame C01–C10) ở mỗi con số.
+- [ ] Nói rõ slide 3 là **độ ổn định quy trình**, chưa phải đồng thuận người ↔ người.
+- [ ] Không dùng chữ "khoảng" cho bất kỳ số liệu nào (−5 điểm nếu có).
+- [ ] Cập nhật slide 4 ngay khi có mã form + phản hồi coach.
 - [ ] Nếu xung phong present: đăng ký suất trước 12:20 (+4 điểm).

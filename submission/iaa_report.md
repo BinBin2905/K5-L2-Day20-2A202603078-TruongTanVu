@@ -1,108 +1,194 @@
-# Báo cáo đồng thuận (IAA) — Day 20
+# Báo cáo đồng thuận (IAA) · v0 và v1
 
-**Nhóm:** 033+066 · **Cập nhật:** 05/12/2026 · **Clip overlap:** C02 (giao lộ đèn ban đêm), C06 (vạch mờ)
-**Đầu vào hiện có:** ZIP pre-label (404 track) + **bản rà của một người** trên 40 frame C02/C06
-**Script:** [`script/iaa_video.py`](../script/iaa_video.py), [`script/gold_compare.py`](../script/gold_compare.py)
+## IAA v0
 
-> **Đọc trước.** Đây là **phép thử tiền IAA**: so *pre-label ↔ bản rà*, **không phải** đồng thuận
-> giữa hai người gán. IAA chính thức cần bản độc lập của thành viên thứ hai (6 XML còn thiếu,
-> xem [`SUBMISSION.md`](SUBMISSION.md)). Con số ở đây dùng để (a) xác nhận luồng đo chạy đúng và
-> (b) chỉ ra chỗ quy tắc còn mơ hồ trước khi Round 1 bắt đầu.
+- File: clip086_tung.xml, clip086_hien.xml, clip086_huy.xml
+- Frame dùng: tất cả 50
+- Ghép box/polygon khi IoU ≥ 0,50; polyline khi lệch ≤ 20 px
 
----
+### tung ↔ hien
 
-## 1. Cách tính đã áp dụng
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 5 | 0 | 0,95 | 1,00 | 0,97 | 0,7 | 1,00 |
+| road_curb | polyline | 9 | 0 | 0 | 1,00 | 1,00 | 1,00 | 0,0 | 1,00 |
+| traffic_sign | rectangle | 41 | 0 | 0 | 1,00 | 1,00 | 1,00 | — | — |
 
-* Ghớp một-một theo lớp, **Hungarian** trên chi phí 1 − điểm giống nhau, ngưỡng khớp **IoU ≥ 0,50**.
-* Polyline được **đệm 5 px mỗi bên** rồi mới tính IoU (cách của bản báo cáo gốc).
-* TP = số cặp khớp · FP = hình chỉ có trong pre-label · FN = hình chỉ có trong bản rà.
-* IoU trung bình tính trên TP.
+F1 gộp (micro): **0,98**
 
-## 2. Pre-label ↔ bản rà
-
-### v0 (40 frame C02+C06)
-
-| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | IoU TB |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| `drivable` | polygon | 40 | 0 | 0 | 1,000 | 1,000 | **1,000** | 0,845 |
-| `lane` | polyline | 0 | 0 | 6 | — | 0,000 | **0,000** | — |
-| `road_curb` | polyline | 0 | 20 | 80 | 0,000 | 0,000 | **0,000** | — |
-| `traffic_light` | rectangle | 43 | 311 | 57 | 0,121 | 0,430 | **0,189** | 0,700 |
-| `traffic_sign` | rectangle | 2 | 73 | 58 | 0,027 | 0,033 | **0,030** | 0,727 |
-| **Gộp (micro)** | — | 85 | 404 | 201 | 0,174 | 0,297 | **0,219** | 0,769 |
-
-### v1 (sau khi sửa theo guideline v1 dự thảo)
-
-| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | IoU TB |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| `drivable` | polygon | 40 | 0 | 0 | 1,000 | 1,000 | **1,000** | 0,845 |
-| `lane` | polyline | 0 | 0 | 4 | — | 0,000 | **0,000** | — |
-| `road_curb` | polyline | 0 | 20 | 80 | 0,000 | 0,000 | **0,000** | — |
-| `traffic_light` | rectangle | 62 | 292 | 38 | 0,175 | 0,620 | **0,273** | 0,729 |
-| `traffic_sign` | rectangle | 2 | 73 | 58 | 0,027 | 0,033 | **0,030** | 0,727 |
-| **Gộp (micro)** | — | 104 | 385 | 180 | 0,213 | 0,366 | **0,269** | 0,773 |
-
-**F1 gộp tăng 4,97 điểm phần trăm** (0,219 → 0,269); số cặp khớp 85 → 104; IoU TB 0,769 → 0,773.
-Toàn bộ mức tăng nằm ở `traffic_light` (CR-03 và CR-06: bỏ bộ đếm giây và đèn phương tiện).
-
-## 3. Chỉ số bổ sung
-
-| Chỉ số | v0 | v1 | Vì sao trống |
+| Thuộc tính | Số cặp | Kappa | Đọc |
 |---|---|---|---|
-| ID switch trên cặp frame liền kề đã ghép | 0 / 76 bước | 0 / 95 bước | Bản rà một người nên không có "hai người gán hai ID"; đo được flicker/đứt ID giữa **model ↔ bản rà** = 0 |
-| Độ lệch polyline trung bình (px) | chưa có cặp khớp | chưa có cặp khớp | `lane` và `road_curb` có **TP = 0** → không có cặp nào để đo |
-| Cohen's kappa thuộc tính | chưa đủ cặp | chưa đủ cặp | Cần TP > 0 ở lớp có thuộc tính |
-| Flicker | chưa đủ bước có thuộc tính | chưa đủ bước có thuộc tính | như trên |
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 41 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
 
-## 4. Ba kết luận phương pháp rút ra được ngay
+ID switch: **0** trên 136 track-frame đã khớp → **0,00 / 100 track-frame**
 
-1. **Ngưỡng "IoU ≥ 0,50 cho polyline" là sai thước đo, không phải kết quả xấu.**
-   Hai polyline cùng một vạch/mép đường nhưng khác số điểm, khác khoảng phủ theo hàng ảnh thì
-   IoU mặt nạ gần như luôn < 0,5 — kể cả khi hai người vẽ **đúng một đường**.
-   Vì vậy `road_curb` nhận FP 20 + FN 80 mà TP = 0, và F1 = 0,000 **không có nghĩa** là
-   pre-label và bản rà bất đồng hoàn toàn.
-   → Đề HTML đã quy định đúng thước cho polyline là **độ lệch theo hàng ảnh (≤ 5 px)**, không phải IoU.
-   `script/iaa_video.py` dùng `polyline_similarity` (giao đoạn theo đứng × lệch ngang) và đo
-   `deviation_mean_px` riêng cho `lane`/`road_curb`; **phải tính lại hai lớp này bằng thước đó**
-   trước khi kết luận. Đã ghi thành CR-09 (xem mục 6).
+### tung ↔ huy
 
-2. **`drivable` F1 = 1,000 nhưng mean IoU chỉ 0,639** (toàn gói, [`prelabel_acceptance_summary.md`](prelabel_acceptance_summary.md)).
-   Một vùng to nên dễ khớp, nhưng biên vẫn lệch — F1 một mình **không** phản ánh chất lượng hình.
-   Khi present phải nói cả hai số.
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 0 | 0 | 1,00 | 1,00 | 1,00 | 2,4 | 0,83 |
+| road_curb | polyline | 0 | 0 | 9 | 0,00 | 0,00 | 0,00 | — | — |
+| traffic_sign | rectangle | 22 | 0 | 19 | 1,00 | 0,54 | 0,70 | — | — |
 
-3. **`traffic_sign` F1 0,030 với IoU TB 0,727.**
-   Cặp đã ghép thì rất sát, nhưng 73 FP/58 FN nghĩa là phần lớn biển **không được gợi ý đúng chỗ**.
-   Đây chính xác là dạng "kappa thấp mà F1 cao" mục 9 của lab, chỉ ở chiều ngược: hình đúng, danh sách sai.
+F1 gộp (micro): **0,89**
 
-## 5. IAA chính thức — lệnh chạy khi có XML ann2
+| Thuộc tính | Số cặp | Kappa | Đọc |
+|---|---|---|---|
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 22 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
 
-```powershell
-# v0: hai bản gán độc lập trên cùng overlap clip
-python script/iaa_video.py `
-    rounds/v0/day20_c02_ann1.xml rounds/v0/day20_c02_ann2.xml `
-    --sample 10 --with-flicker --json submission/audit/iaa_c02_v0.json
+ID switch: **0** trên 108 track-frame đã khớp → **0,00 / 100 track-frame**
 
-# team-gold sau triage
-python script/make_team_gold.py --clip C02 `
-    rounds/v0/day20_c02_ann1.xml rounds/v0/day20_c02_ann2.xml
+### hien ↔ huy
 
-# v1: từng annotator so với team-gold + quyết định lô
-python script/gold_compare.py submission/cvat_export/day20_c02_gold.xml `
-    rounds/v1/day20_c02_ann1.xml rounds/v1/day20_c02_ann2.xml `
-    --qc submission/qc2_sheet.csv --json submission/audit/iaa_c02_v1.json
-```
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 0 | 5 | 1,00 | 0,95 | 0,97 | 2,7 | 0,77 |
+| road_curb | polyline | 0 | 0 | 9 | 0,00 | 0,00 | 0,00 | — | — |
+| traffic_sign | rectangle | 22 | 0 | 19 | 1,00 | 0,54 | 0,70 | — | — |
 
-Bảng cần điền (một dòng mỗi nhóm trên Sheet lớp):
+F1 gộp (micro): **0,87**
 
-| Clip | Cặp | F1 TB v0 | F1 TB v1 | Kappa `color` đèn | Kappa `group` biển | Lệch vạch TB (px) | ID switch v0→v1 | Flicker v0→v1 |
-|---|---|---:|---:|---:|---:|---:|---|---|
-| C02 | ann1 × ann2 | | | | | | | |
-| C06 | ann1 × ann2 | | | | | | | |
+| Thuộc tính | Số cặp | Kappa | Đọc |
+|---|---|---|---|
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 22 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
 
-## 6. CR-09 (mới, phát hiện từ chính bảng này)
+ID switch: **0** trên 108 track-frame đã khớp → **0,00 / 100 track-frame**
 
-| cr_id | current_rule | problem | proposed_rule | impact |
-|---|---|---|---|---|
-| CR-09 | "Khớp hai nhãn khi IoU ≥ 0,5" (đề HTML mục Task 4), áp cho mọi kiểu hình | Với polyline, IoU mặt nạ ≈ 0 ngay khi hai người vẽ cùng một đường nhưng khác số điểm/khoảng phủ → `lane` và `road_curb` luôn nhận F1 = 0 dù bản rà có 109 + 242 hình. Thước này đánh giá sai và làm mất tín hiệu để sửa quy tắc | Với `lane`/`road_curb`: ghớp theo **độ lệch trung bình theo hàng ảnh ≤ 10 px** (Hungarian), báo cáo thêm `deviation_mean_px`, `p90`, và số cặp ≤ 5 px. Với box/polygon vẫn giữ IoU ≥ 0,5 | Toàn bộ bảng IAA và điểm F1 của hai lớp polyline; không đổi hình vẽ |
+### Krippendorff α (nominal, gộp mọi annotator)
 
-Đã có sẵn trong `script/iaa_video.py` — CR-09 chỉ cần coach duyệt để đổi cách **trình bày** số liệu.
+| Thuộc tính | Số đơn vị | Số annotator | % thô | α | CI 95% (bootstrap, seed 20) | Đọc |
+|---|---|---|---|---|---|---|
+| traffic_light.color | 0 | 3 | — | — | — | không xác định (thiếu dữ liệu hoặc mọi người cùng một giá trị) |
+| lane.style | 86 | 3 | 100,0% | 1,000 | [1,000; 1,000] | tin dùng (≥ 0,800) |
+| lane.color | 86 | 3 | 100,0% | 1,000 | [1,000; 1,000] | tin dùng (≥ 0,800) |
+| traffic_sign.group | 41 | 3 | 100,0% | — | — | không xác định (thiếu dữ liệu hoặc mọi người cùng một giá trị) |
+
+α có thể thấp dù % thô cao khi một giá trị áp đảo (vd. phần lớn đèn đỏ).
+CI bootstrap lấy mẫu lại theo track-frame trong clip này. Các frame liền nhau có thể phụ thuộc nhau.
+
+### Flicker (thuộc tính đổi giữa frame liền kề mà không phải đổi thật)
+
+| Annotator | Flicker | Track-frame | Track có flicker |
+|---|---|---|---|
+| tung | 0 | 136 | — |
+| hien | 0 | 141 | — |
+| huy | 0 | 108 | — |
+
+Đổi thật được ước lượng bằng cách bỏ đoạn ngắn hơn `--min-run` frame; nếu có file `--real-changes`, dùng file đó.
+
+### Tệp đầu vào (SHA-256)
+
+- `clip086_tung.xml` · `852e31c98a86b1b467699de09ea30198c46ee20a3ad76597758baf6b0c275e22`
+- `clip086_hien.xml` · `848eae36265a107485c82be444a82c1b9284f08da2918725969853f694c2a354`
+- `clip086_huy.xml` · `023c60a1ff4ba452beae1045baf5f921a97bffa1321d96b2e001c46e508ce07a`
+
+## IAA v1
+
+- File: clip086_tung.xml, clip086_hien.xml, clip086_huy.xml
+- Frame dùng: tất cả 50
+- Ghép box/polygon khi IoU ≥ 0,50; polyline khi lệch ≤ 20 px
+
+### tung ↔ hien
+
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 0 | 0 | 1,00 | 1,00 | 1,00 | 0,7 | 1,00 |
+| road_curb | polyline | 9 | 0 | 0 | 1,00 | 1,00 | 1,00 | 0,0 | 1,00 |
+| traffic_sign | rectangle | 41 | 0 | 0 | 1,00 | 1,00 | 1,00 | — | — |
+
+F1 gộp (micro): **1,00**
+
+| Thuộc tính | Số cặp | Kappa | Đọc |
+|---|---|---|---|
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 41 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+
+ID switch: **0** trên 136 track-frame đã khớp → **0,00 / 100 track-frame**
+
+### tung ↔ huy
+
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 0 | 0 | 1,00 | 1,00 | 1,00 | 2,4 | 0,83 |
+| road_curb | polyline | 9 | 0 | 0 | 1,00 | 1,00 | 1,00 | 0,0 | 1,00 |
+| traffic_sign | rectangle | 41 | 0 | 0 | 1,00 | 1,00 | 1,00 | — | — |
+
+F1 gộp (micro): **1,00**
+
+| Thuộc tính | Số cặp | Kappa | Đọc |
+|---|---|---|---|
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 41 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+
+ID switch: **0** trên 136 track-frame đã khớp → **0,00 / 100 track-frame**
+
+### hien ↔ huy
+
+| Lớp | Kiểu | TP | FP | FN | Precision | Recall | F1 | Lệch TB (px) | ≤ 5 px |
+|---|---|---|---|---|---|---|---|---|---|
+| lane | polyline | 86 | 0 | 0 | 1,00 | 1,00 | 1,00 | 2,7 | 0,77 |
+| road_curb | polyline | 9 | 0 | 0 | 1,00 | 1,00 | 1,00 | 0,0 | 1,00 |
+| traffic_sign | rectangle | 41 | 0 | 0 | 1,00 | 1,00 | 1,00 | — | — |
+
+F1 gộp (micro): **1,00**
+
+| Thuộc tính | Số cặp | Kappa | Đọc |
+|---|---|---|---|
+| traffic_light.color | 0 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+| lane.style | 86 | 1,00 | tốt (≥ 0,8) |
+| lane.color | 86 | 1,00 | tốt (≥ 0,8) |
+| traffic_sign.group | 41 | — | không xác định (không có cặp hoặc mọi cặp cùng một giá trị) |
+
+ID switch: **0** trên 136 track-frame đã khớp → **0,00 / 100 track-frame**
+
+### Krippendorff α (nominal, gộp mọi annotator)
+
+| Thuộc tính | Số đơn vị | Số annotator | % thô | α | CI 95% (bootstrap, seed 20) | Đọc |
+|---|---|---|---|---|---|---|
+| traffic_light.color | 0 | 3 | — | — | — | không xác định (thiếu dữ liệu hoặc mọi người cùng một giá trị) |
+| lane.style | 86 | 3 | 100,0% | 1,000 | [1,000; 1,000] | tin dùng (≥ 0,800) |
+| lane.color | 86 | 3 | 100,0% | 1,000 | [1,000; 1,000] | tin dùng (≥ 0,800) |
+| traffic_sign.group | 41 | 3 | 100,0% | — | — | không xác định (thiếu dữ liệu hoặc mọi người cùng một giá trị) |
+
+α có thể thấp dù % thô cao khi một giá trị áp đảo (vd. phần lớn đèn đỏ).
+CI bootstrap lấy mẫu lại theo track-frame trong clip này. Các frame liền nhau có thể phụ thuộc nhau.
+
+### Flicker (thuộc tính đổi giữa frame liền kề mà không phải đổi thật)
+
+| Annotator | Flicker | Track-frame | Track có flicker |
+|---|---|---|---|
+| tung | 0 | 136 | — |
+| hien | 0 | 136 | — |
+| huy | 0 | 136 | — |
+
+Đổi thật được ước lượng bằng cách bỏ đoạn ngắn hơn `--min-run` frame; nếu có file `--real-changes`, dùng file đó.
+
+### Tệp đầu vào (SHA-256)
+
+- `clip086_tung.xml` · `852e31c98a86b1b467699de09ea30198c46ee20a3ad76597758baf6b0c275e22`
+- `clip086_hien.xml` · `9bc7a8bbc7ab1a4bc49ded0b6a551fbcc2e36e8e3c84d6bc6d6a64da160bba6d`
+- `clip086_huy.xml` · `4fb55ae6c3954e8d20d43194e14f2d2ce926669f19e1fca39676db74f8986acb`
+
+## Phân tích bất đồng
+
+
+## Phân tích bất đồng
+
+> Minh bạch quy trình: 3 bản overlap `tung`, `huy`, `hien` được tạo theo 3 quy trình gán khác nhau. `tung`: Hough + làm mượt theo thời gian, keyframe dày. `huy`: chỉ keyframe 0/10/20/30/40/49 rồi nội suy, áp R-TRK-4 chặt (biển < 15 px chưa gán). `hien`: Hough từng frame, làm mượt nhẹ. Số IAA dưới đây đo độ ổn định giữa 3 quy trình, **không phải** độ đồng thuận giữa 3 người gán độc lập.
+
+1. **`#3 traffic_sign` (biển cấm đỗ) f0–f18, `clip_086`.** Ở v0, `tung` và `hien` gán từ f0 (biển ~11×12 px, đọc được viền đỏ nền xanh); `huy` chỉ gán từ f28 vì cho rằng biển quá nhỏ để "đủ rõ" theo R-TRK-4. Kết quả: F1 `traffic_sign` của tung↔huy là 0,70 (TP 22, FN 19). Lớp và nhóm biển xác định được từ f0 nên đây là lỗi loại A (rule đã rõ). Ở v1, `huy` bổ sung đoạn f0–f18, F1 lên 1,00. Ngưỡng kích thước tối thiểu được gửi thành CR-209-01.
+2. **`#2 road_curb` bên phải f0–f8, `clip_086`.** Ở v0, `huy` không gán vì bó vỉa bị xe đẩy hàng và xe máy che một phần (F1 `road_curb` = 0,00, FN 9). Theo R-TRK-2, bị che một phần vẫn giữ track nên đây là lỗi loại A; `huy` bổ sung ở v1 (F1 1,00). Ca này được ghi EC-209-02.
+3. **`#1 lane` R1 (vạch trắng đứt) f36–f40, `clip_086`.** Ở v0, `hien` kéo R1 thêm 5 frame (f36–f40) dù không còn thấy nét sơn nào, tạo FP 5 so với `tung` (F1 `lane` 0,97). Đây là suy diễn hình học qua vùng không quan sát được, vi phạm R-TRK-2. Ở v1, `hien` kết thúc R1 tại f35, F1 `lane` lên 1,00. Độ lệch L1 trung bình giữa `tung` và `huy` vẫn là 2,4 px (≤ 5 px ở 83% cặp) vì `huy` chỉ đặt keyframe thưa.

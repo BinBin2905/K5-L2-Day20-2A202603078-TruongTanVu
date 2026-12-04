@@ -33,7 +33,9 @@ không phải UTF-8 (script đã tự ép, nhưng `type`/`Get-Content` của Pow
 |---|---|---|
 | `prelabel.py` | Pre-label **dự phòng** heuristic 5 lớp cho mọi clip, có track + keyframe + nội suy, gán `position` L1/R1/L2/R2 theo trục ảnh | `deliverables/prelabels/<clip>_prelabel.xml` (CVAT video 1.1), manifest, summary |
 | `build_submission_csvs.py` | Dựng 4 CSV của gói nộp từ nguồn đã có trong repo (`edge_cases`, `change_requests`, `clip_metadata`, `qc2_sheet`) | `submission/*.csv` (UTF-8 BOM) |
-| `consistency_check.py` | Đối chiếu số đã công bố với audit: 200 mốc frame, SHA-256 ảnh trên đĩa, 65/1067 và 404/1627 hình, bảng accept/edit/delete, giấy phép, cấu hình nhãn | `submission/audit/consistency_check.json` |
+| `consistency_check.py` | Đối chiếu số đã công bố với audit: 200 mốc frame, SHA-256 ảnh trên đĩa, 65/1067 và 404/1627 hình, bảng accept/edit/delete, giấy phép, cấu hình nhãn, **đối chéo nội bộ evidence_*** , tuyên bố của `TEAM.md` vs bằng chứng; xuất **danh sách tệp được dẫn chứng nhưng chưa có trong repo** | `submission/audit/consistency_check.json` |
+| `report_evidence.py` | **Đo lại và đối chiếu** bộ `evidence_*` (frames/clips/tracks/summary/inputs) từ `frames/` + `clips/Cxx/annotations.xml`; mặc định ghi sang `submission/evidence_repro/` và in số cột khớp, chỉ ghi đè khi có `--write` | `evidence_*.csv/json` bản đo lại |
+| `make_pdf.py` | Markdown → PDF (HTML + Chrome/Edge headless, không cần pandoc/Word) | `.pdf` cạnh tệp `.md` |
 | `validate_cvat.py` | Kiểm cấu trúc tệp CVAT video 1.1 **theo cvat_labels.json**: kiểu hình ↔ kiểu lớp, từ vựng thuộc tính, thuộc tính lạ, điểm trong khung, box không ngược góc, có keyframe | báo cáo ✅/❌ từng tệp |
 | `simulate_annotators.py` | **Chỉ kiểm pipeline**: hai bản gán mô phỏng có seed từ pre-label | `deliverables/_pipeline_check/<clip>_A.xml`, `_B.xml` |
 | `make_team_gold.py` | Gom nhiều bản gán thành team-gold dự thảo (hình trung bình, thuộc tính đa số, hoà phiếu → `other`) + danh sách ca reviewer phải chốt | `submission/cvat_export/<clip>_team-gold.xml`, `disputed_<clip>.csv` |

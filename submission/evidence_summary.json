@@ -1,0 +1,47 @@
+{
+  "clips": 10,
+  "frames": 200,
+  "tracks": 3038,
+  "visible_shapes": 3038,
+  "classes": {
+    "drivable": 563,
+    "lane": 863,
+    "road_curb": 567,
+    "traffic_light": 538,
+    "traffic_sign": 507
+  },
+  "image_sizes": {
+    "1280x720": 200
+  },
+  "duplicate_file_excess": 0,
+  "duplicate_rgb_excess": 0,
+  "single_frame_tracks": 3038,
+  "missing_color": 538,
+  "missing_group": 507,
+  "occluded_shapes": 0,
+  "overlap_clips": [
+    "C02",
+    "C06"
+  ],
+  "formal_visual_qc_labels": 0,
+  "method": "XML: outside=0 only; duplicates: SHA-256 of files and decoded RGB; no visual grading",
+  "tracking": {
+    "exported_ids": 3038,
+    "multi_frame_tracks": 0,
+    "mean_span_frames": 1,
+    "median_span_frames": 1.0,
+    "max_span_frames": 1,
+    "stored_visible_track_frames": 3038,
+    "tracks_by_class": {
+      "drivable": 563,
+      "lane": 863,
+      "road_curb": 567,
+      "traffic_light": 538,
+      "traffic_sign": 507
+    },
+    "id_switches": null,
+    "id_switches_per_100_track_frames": null,
+    "attribute_flicker": null,
+    "limitation": "No verified physical-object matching; null means unmeasured, not zero."
+  }
+}

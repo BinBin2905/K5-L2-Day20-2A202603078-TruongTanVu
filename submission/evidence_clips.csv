@@ -1,0 +1,11 @@
+﻿clip,overlap,frames,expected_names,tracks,visible_shapes,single_frame_tracks,drivable,lane,road_curb,traffic_light,traffic_sign
+C01,False,20,True,459,459,459,58,185,34,113,69
+C02,True,20,True,475,475,475,98,31,100,173,73
+C03,False,20,True,214,214,214,58,80,74,0,2
+C04,False,20,True,406,406,406,53,107,98,111,37
+C05,False,20,True,55,55,55,22,0,19,0,14
+C06,True,20,True,206,206,206,23,69,78,4,32
+C07,False,20,True,494,494,494,36,329,36,0,93
+C08,False,20,True,321,321,321,35,39,19,99,129
+C09,False,20,True,256,256,256,153,20,39,30,14
+C10,False,20,True,152,152,152,27,3,70,8,44

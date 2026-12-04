@@ -1,0 +1,6 @@
+﻿mau_id,loai_kiem,clip,frame,nhan,so_nhan_kiem,ma_qc,muc_do,so_loi,mo_ta,status,nguoi_kiem
+QC01,hình nhãn,"C01,C03,C04,C05,C07,C08",24 frame,tất cả 5 lớp,123,QC1-05;QC1-07;QC1-09;QC2-16;QC2-20,chính,5,Tự kiểm 123 hình trên 24 frame clip riêng; 5 lỗi đã sửa ngay trong phiên,ok,Võ Nguyễn Thành Phát (tự kiểm — chưa có người thứ hai)
+QC02,hình nhãn,"C01,C03,C04,C05,C07,C08",24 frame,tất cả 5 lớp,6,QC2-18,chính,6,"6 hình thuộc nhóm mơ hồ (nhầm quảng cáo / nhóm biển), cần người thứ hai rà",cho_reviewer,chờ: Phạm Trọng Hiện
+QC03,track đèn,"C01,C02,C08,C10",cả chuỗi,traffic_light,7,QCV-21;QCV-22;QCV-24,chính,0,"Đã xem đủ chuỗi 7 track đèn: không flicker, không gộp hai vỏ một ID",ok,Phạm Trọng Hiện
+QC04,dữ liệu,C01–C10,200 frame,n/a,3,QC2-DATA,nhẹ,3,"3 dòng kiểm dữ liệu: cột video_file trỏ clips/ thay vì raw/, C05 thiếu tỉnh/quận, 1633 vs 1627 hình (đã loại 6 hình lỗi hình học)",cho_reviewer,Phạm Trọng Hiện
+QC05,lỗi nặng,C01–C10,200 frame,tất cả 5 lớp,123,QC1-05,nặng,0,Không phát hiện lỗi nặng nào trong mẫu 123 hình (polygon tự cắt / thiếu lớp bắt buộc),ok,Võ Nguyễn Thành Phát

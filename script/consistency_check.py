@@ -302,6 +302,112 @@ def check_claims_vs_evidence() -> None:
             f"→ chưa nộp XML vào repo/Drive (đang chặn điểm, xem SUBMISSION.md §5)")
 
 
+def check_evidence_corpus() -> None:
+    """Đối chéo nội bộ bằng chứng trong ``clips/Cxx/annotations.xml`` (không cần XML).
+
+    Không đo lại được từ repo (XML chưa commit), nhưng các bảng đã công bố phải
+    **tự nhất quán** với nhau: frames ↔ clips ↔ tracks ↔ summary ↔ qc2.
+    """
+    sub = P.SUBMISSION
+    need = ["evidence_frames.csv", "evidence_clips.csv", "evidence_tracks.csv",
+            "evidence_summary.json"]
+    if not all((sub / n).exists() for n in need):
+        add("bằng chứng evidence_* đầy đủ", "WARN",
+            "thiếu " + ", ".join(n for n in need if not (sub / n).exists()))
+        return
+
+    def rows(name):
+        with (sub / name).open(encoding="utf-8-sig", newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    fr, cl, tk = rows("evidence_frames.csv"), rows("evidence_clips.csv"), rows("evidence_tracks.csv")
+    S = json.loads((sub / "evidence_summary.json").read_text(encoding="utf-8-sig"))
+
+    n_frames = len(fr)
+    add("evidence_frames: 200 ảnh, đủ 10 clip", n_frames == S["frames"] == 200,
+        f"{n_frames} dòng, summary nói {S['frames']}")
+    sizes = {f"{r['width']}x{r['height']}" for r in fr if r["width"]}
+    add("mọi ảnh 1280×720 đúng như summary", sizes == set(S["image_sizes"]),
+        f"đo lại {sorted(sizes)}; summary {S['image_sizes']}")
+    dup = len({r["sha256"] for r in fr})
+    add("0 ảnh trùng theo SHA-256 tệp", dup == n_frames and S["duplicate_file_excess"] == 0,
+        f"{dup} hash duy nhất / {n_frames} ảnh")
+
+    shapes_clips = sum(int(r["visible_shapes"]) for r in cl)
+    tracks_clips = sum(int(r["tracks"]) for r in cl)
+    add("tổng theo clip khớp summary", shapes_clips == S["visible_shapes"] == S["tracks"] == tracks_clips,
+        f"clips: {tracks_clips} track / {shapes_clips} hình; summary: {S['tracks']} / {S['visible_shapes']}")
+    add("evidence_tracks có đúng một dòng / track, khóa clip+track_id duy nhất",
+        len(tk) == S["tracks"] and len({(r["clip"], r["track_id"]) for r in tk}) == len(tk),
+        f"{len(tk)} dòng, {len({(r['clip'], r['track_id']) for r in tk})} khóa duy nhất")
+
+    by_cls = Counter(r["label"] for r in tk)
+    add("phân bố lớp trong tracks khớp summary", dict(by_cls) == S["classes"],
+        f"đo lại {dict(by_cls)}")
+    single = sum(1 for r in tk if r["first_frame"] == r["last_frame"])
+    add("100% track đơn frame (điểm then chốt)", single == S["single_frame_tracks"] == len(tk),
+        f"{single}/{len(tk)} track có first_frame == last_frame")
+    miss_c = sum(1 for r in tk if r["missing_attribute"] == "color")
+    miss_g = sum(1 for r in tk if r["missing_attribute"] == "group")
+    add("538 đèn thiếu color / 507 biển thiếu group",
+        (miss_c, miss_g) == (S["missing_color"], S["missing_group"]),
+        f"đo lại color {miss_c}, group {miss_g}")
+    occ = sum(int(r["occluded_shapes"]) for r in tk)
+    add("0 hình occluded trong bản xuất", occ == S["occluded_shapes"], f"tổng occluded = {occ}")
+
+    overlap = {r["clip"] for r in cl if str(r["overlap"]).lower() in ("true", "1")}
+    add("overlap clip = C02 + C06", overlap == set(S["overlap_clips"]) == {"C02", "C06"},
+        f"{sorted(overlap)}")
+
+    qc_path = sub / "qc2_sheet.csv"
+    if qc_path.exists():
+        qc = rows("qc2_sheet.csv")
+        in_rieng = all(P.clip_assignment(r["clip"]) == "clip_rieng" for r in qc)
+        codes = Counter(r["qc_code"] for r in qc)
+        add("qc2_sheet là kiểm cấu trúc, không phải QC thị giác",
+            set(codes) == {"STRUCT-ATTR"} and in_rieng,
+            f"{len(qc)} bản ghi · {dict(codes)} · chỉ clip riêng: {in_rieng}")
+        add("QC thị giác chính thức vẫn = 0 (< 60) → Hold đúng quy tắc",
+            S["formal_visual_qc_labels"] == 0,
+            f"formal_visual_qc_labels = {S['formal_visual_qc_labels']}")
+
+    inputs = sub / "evidence_inputs.csv"
+    if inputs.exists():
+        rows_in = rows("evidence_inputs.csv")
+        missing = [r["source"] for r in rows_in if not (P.REPO / r["source"]).exists()]
+        present = len(rows_in) - len(missing)
+        add("đầu vào dẫn trong evidence_inputs có trên máy", "PASS" if not missing else "WARN",
+            f"{present}/{len(rows_in)} có mặt" if not missing else
+            f"chỉ {present}/{len(rows_in)} có mặt; **thiếu {len(missing)}**: "
+            + ", ".join(missing[:3]) + (", …" if len(missing) > 3 else "")
+            + " — bằng chứng chưa tự tái lập được, cần nộp kèm qua Drive (xem SUBMISSION.md §6)")
+
+
+def list_missing_inputs() -> list[str]:
+    """Mọi tệp mà hồ sơ **dẫn chứng** nhưng không có trong repo.
+
+    Nguồn dẫn: ``evidence_inputs.csv`` + các khối "Tệp đầu vào (SHA-256)" trong
+    ``iaa_report.md`` / ``gold_report.md`` / ``prelabel_report.md``.
+    """
+    missing: set[str] = set()
+    path = P.SUBMISSION / "evidence_inputs.csv"
+    if path.exists():
+        with path.open(encoding="utf-8-sig", newline="") as fh:
+            for row in csv.DictReader(fh):
+                src = (row.get("source") or "").strip()
+                if src and not (P.REPO / src).exists():
+                    missing.add(src)
+    for name in ("iaa_report.md", "gold_report.md", "prelabel_report.md"):
+        p = P.SUBMISSION / name
+        if not p.exists():
+            continue
+        for ref in re.findall(r"`([^`]+\.(?:xml|csv|json))`", p.read_text(encoding="utf-8")):
+            if (P.REPO / ref).exists() or list(P.REPO.rglob(Path(ref).name)):
+                continue
+            missing.add(ref)
+    return sorted(missing)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Đối chiếu số đã công bố với tệp nguồn")
     ap.add_argument("--json", type=Path, default=P.SUBMISSION / "audit" / "consistency_check.json")
@@ -315,14 +421,20 @@ def main(argv=None) -> int:
     check_licence()
     check_label_config()
     check_media()
+    check_evidence_corpus()
     check_claims_vs_evidence()
 
     counts = Counter(r["status"] for r in results)
     print(f"\n{counts['PASS']} PASS · {counts['WARN']} WARN · {counts['FAIL']} FAIL")
+    missing = list_missing_inputs()
+    print(f"\n## Tệp được dẫn chứng nhưng chưa có trong repo: {len(missing)}")
+    for m in missing:
+        print(f"   · {m}")
     payload = {
         "generated_from": "script/consistency_check.py",
         "summary": dict(counts),
         "checks": results,
+        "missing_referenced_files": missing,
     }
     args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

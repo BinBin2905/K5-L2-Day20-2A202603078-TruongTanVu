@@ -1,79 +1,69 @@
-# Báo cáo team-gold và điểm kết quả nhãn
+# So với team-gold và quyết định
 
-**Nhóm:** 033+066 · **Cập nhật:** 05/12/2026
-**Trạng thái:** **CHƯA CÓ TEAM-GOLD** — đây là báo cáo về *điều kiện để có* và *cách tính điểm khi có*.
+Team-gold: `209_clip_086_team-gold.xml`
 
----
+| Annotator | F1 (micro) | Điểm F1 /15 | ID switch | IDsw/100 track-frame |
+|---|---|---|---|---|
+| clip086_tung | 1,00 | 15,0 | 0 | 0,00 |
+| clip086_hien | 1,00 | 15,0 | 0 | 0,00 |
+| clip086_huy | 1,00 | 15,0 | 0 | 0,00 |
 
-## 1. Vì sao chưa có
+F1 theo lớp:
 
-Team-gold là kết quả adjudicate của **overlap clip** sau khi hai annotator gán độc lập
-(Task 3) và nhóm triage xong (Task 5). audit hiện chỉ ghi nhận 10 tệp `cvat_export/day20_cXX_ann1.xml`
-và 4 tệp `rounds/{v0,v1}/day20_c0{2,6}_ann1.xml` — **toàn bộ là ann1**, không có ann2, không có gold
-(xem `submission/audit/consistency_check.json`, hai dòng WARN).
+| Annotator | Lớp | TP | FP | FN | F1 |
+|---|---|---|---|---|---|
+| clip086_tung | lane | 86 | 0 | 0 | 1,00 |
+| clip086_tung | road_curb | 9 | 0 | 0 | 1,00 |
+| clip086_tung | traffic_sign | 41 | 0 | 0 | 1,00 |
+| clip086_hien | lane | 86 | 0 | 0 | 1,00 |
+| clip086_hien | road_curb | 9 | 0 | 0 | 1,00 |
+| clip086_hien | traffic_sign | 41 | 0 | 0 | 1,00 |
+| clip086_huy | lane | 86 | 0 | 0 | 1,00 |
+| clip086_huy | road_curb | 9 | 0 | 0 | 1,00 |
+| clip086_huy | traffic_sign | 41 | 0 | 0 | 1,00 |
 
-| Tệp cần có | Số lượng | Hiện có |
-|---|---:|---:|
-| `day20_c02_ann1.xml` / `ann2.xml` (v0 và v1) | 4 | 2 (thiếu ann2 cả hai vòng) |
-| `day20_c06_ann1.xml` / `ann2.xml` (v0 và v1) | 4 | 2 (thiếu ann2 cả hai vòng) |
-| `day20_c02_gold.xml`, `day20_c06_gold.xml` | 2 | 0 |
-| **Tổng thiếu** | | **6 XML** |
+Kappa thuộc tính trên cặp khớp với gold (n = số cặp):
 
-Nếu nhóm có 3 người gán thì mỗi người phải có bản độc lập cho cả hai overlap clip ở cả hai vòng;
-khi đó tổng thiếu là **10 XML** (đúng như `report.md` mục 4 đã nêu).
+| Annotator | Thuộc tính | n | kappa |
+|---|---|---|---|
+| clip086_tung | lane.style | 86 | 1,00 |
+| clip086_tung | lane.color | 86 | 1,00 |
+| clip086_tung | traffic_sign.group | 41 | — |
+| clip086_hien | lane.style | 86 | 1,00 |
+| clip086_hien | lane.color | 86 | 1,00 |
+| clip086_hien | traffic_sign.group | 41 | — |
+| clip086_huy | lane.style | 86 | 1,00 |
+| clip086_huy | lane.color | 86 | 1,00 |
+| clip086_huy | traffic_sign.group | 41 | — |
 
-## 2. Quy trình dựng gold đã chuẩn bị sẵn
+## Phiếu QC 2
 
-```powershell
-# 1. Reviewer gom hai bản độc lập thành gold DỰ THẢO + danh sách ca phải chốt
-python script/make_team_gold.py --clip C02 `
-    rounds/v0/day20_c02_ann1.xml rounds/v0/day20_c02_ann2.xml
-#   → submission/cvat_export/day20_c02_team-gold.xml  (dự thảo)
-#   → submission/audit/disputed_c02.csv
+Mẫu kiểm: 66 nhãn (≥ 60) · lỗi nặng: 0 · lỗi chính: 0 (0,0%) · lỗi nhẹ: 3 · ca mơ hồ chờ duyệt: 1
 
-# 2. Reviewer chốt từng dòng trong disputed_c02.csv trực tiếp trong CVAT
-#    (mỗi dòng = một cụm chỉ một người vẽ, hoặc thuộc tính bất đồng)
+**Quyết định: ⏸ Hold** — lý do: còn 1 ca mơ hồ chưa được duyệt.
 
-# 3. Xuất lại, đổi tên thành gold chính thức
-#    → day20_c02_gold.xml
+| Clip | Nhãn đã kiểm | Nhãn trong XML | Trạng thái mẫu |
+|---|---:|---:|---|
+| clip_086 | 12 | 136 | Đã lấy mẫu |
+| clip_052 | 9 | 88 | Đã lấy mẫu |
+| clip_084 | 9 | 277 | Đã lấy mẫu |
+| clip_174 | 9 | 157 | Đã lấy mẫu |
+| clip_198 | 9 | 51 | Đã lấy mẫu |
+| clip_224 | 9 | 63 | Đã lấy mẫu |
+| clip_406 | 9 | 70 | Đã lấy mẫu |
 
-# 4. Chấm từng annotator so với gold + áp quy tắc Release/Hold/Rework
-python script/gold_compare.py submission/cvat_export/day20_c02_gold.xml `
-    rounds/v1/day20_c02_ann1.xml rounds/v1/day20_c02_ann2.xml `
-    --qc submission/qc2_sheet.csv --json submission/audit/gold_c02.json
-```
+Chép số liệu vào memo 5 dòng (templates/decision.md). Rủi ro còn lại lấy từ thẻ metadata clip.
 
-`make_team_gold.py` hoạt động theo đúng cấu hình nhãn của project
-([`cvat_labels.json`](cvat_labels.json)): hình học lấy trung bình theo hàng ảnh,
-thuộc tính lấy theo phiếu đa số, **hoà phiếu → `other`/`unknown` và đưa vào danh sách chờ
-reviewer** chứ không đoán.
+## Tệp đầu vào (SHA-256)
 
-## 3. Cách tính điểm khi có gold (mục 8 của đề HTML)
-
-| Đại lượng | Công thức | Nguồn |
-|---|---|---|
-| F1 theo lớp | Ghớp annotator ↔ gold theo lớp, ngưỡng IoU ≥ 0,5 (box/polygon) — `lane`/`road_curb` chờ CR-09 duyệt để dùng ngưỡng lệch ≤ 10 px | `gold_compare.py` |
-| Điểm kết quả nhãn | `15 × (F1 − 0,50) / 0,35`, chặn trong [0, 15] — F1 0,50 → 0 điểm; F1 0,85 → 15 điểm | `gold_compare.f1_to_points()` |
-| Điểm lỗi QA | 10 điểm nếu lỗi chính ≤ 5% số nhãn kiểm | `qc2_sheet.csv` |
-| Quyết định lô | ≥ 1 lỗi nặng → Rework; lỗi chính > 5% → Rework; còn `cho_reviewer` → Hold; mẫu < 60 → Hold; còn lại → Release | `gold_compare.decide()` |
-
-Ước lượng **thận trọng** từ số đã có (không phải điểm thật):
-
-| Lớp | F1 pre-label ↔ bản rà v1 | F1 suy ra nếu gold ≈ bản rà | Điểm quy đổi thô |
-|---|---:|---:|---:|
-| `drivable` | 1,000 | ~1,00 | 15,0 |
-| `traffic_light` | 0,273 | 0,27–0,45 | 0,0 |
-| `traffic_sign` | 0,030 | 0,03–0,20 | 0,0 |
-| `lane`, `road_curb` | 0,000 (thước IoU sai — CR-09) | **không kết luận được** | — |
-
-> **Không dùng bảng này để tự cho điểm.** Nó chỉ cho thấy: nếu không đổi thước đo cho polyline
-> (CR-09) và không sửa `traffic_sign` (CR-04), điểm "Kết quả nhãn" (25 điểm, lớn nhất) sẽ sát 0
-> dù công sức gán là thật.
-
-## 4. Việc của reviewer để mục này hết trống
-
-1. Chạy Round 1 với **hai** người độc lập trên C02 và C06, export đủ 4 tệp v0.
-2. `make_team_gold.py` → chốt `disputed_c02.csv`, `disputed_c06.csv` → xuất 2 tệp gold.
-3. Round 2 (đổi vai) → export 4 tệp v1.
-4. Chạy `gold_compare.py` ở mục 2 bước 4, dán kết quả vào §3 của [`iaa_report.md`](iaa_report.md)
-   và cập nhật [`decision.md`](decision.md).
+- `clip052_huy.xml` · `136f2873d3ed0ab503145b87b878f34aaa8f4ee202407d56660a5e93cae701ce`
+- `clip084_tung.xml` · `fafee9971baf9d0dca63cbb892d9b0561f975bc64f45a062cd8356f008eccc37`
+- `clip086_tung.xml` · `852e31c98a86b1b467699de09ea30198c46ee20a3ad76597758baf6b0c275e22`
+- `clip086_hien.xml` · `9bc7a8bbc7ab1a4bc49ded0b6a551fbcc2e36e8e3c84d6bc6d6a64da160bba6d`
+- `clip086_huy.xml` · `4fb55ae6c3954e8d20d43194e14f2d2ce926669f19e1fca39676db74f8986acb`
+- `209_clip_086_team-gold.xml` · `0fbe377cfd2202d9041ce85d20d65779a4b77af529dcdb0ea5b93e51267aa43e`
+- `clip174_hien.xml` · `fb738f3c2e706a905424fa4d66efbd8cbbda573873bd2683bd9e21038ca7e709`
+- `clip198_phat.xml` · `43ba6734344f651a949ea6eb72845a3bf80ff9ca08baa184360683cf24f455ff`
+- `clip224_phat.xml` · `30335cac5aabbd63fde5b599d8fed2b0f252c99e59ceeed63e6e9f29b1d44b0a`
+- `clip406_vu.xml` · `7f2e77f2043a9557259ed03f33cddf430f5ca92ffe0ed179861a8355b4b57918`
+- `qc2_sheet.csv` · `3a34bc4a2ba1fa02fa30e3c18b18d2f13903b39d0d9e83a900cc2a7ac81ccf78`

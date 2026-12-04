@@ -1,8 +1,8 @@
 {
   "generated_from": "script/consistency_check.py",
   "summary": {
-    "PASS": 22,
-    "WARN": 4
+    "PASS": 34,
+    "WARN": 5
   },
   "checks": [
     {
@@ -126,6 +126,71 @@
       "detail": "frames/ 200 ảnh, clips/ 10 mp4 (cả hai nằm trong .gitignore — người khác clone sẽ không có)"
     },
     {
+      "check": "evidence_frames: 200 ảnh, đủ 10 clip",
+      "status": "PASS",
+      "detail": "200 dòng, summary nói 200"
+    },
+    {
+      "check": "mọi ảnh 1280×720 đúng như summary",
+      "status": "PASS",
+      "detail": "đo lại ['1280x720']; summary {'1280x720': 200}"
+    },
+    {
+      "check": "0 ảnh trùng theo SHA-256 tệp",
+      "status": "PASS",
+      "detail": "200 hash duy nhất / 200 ảnh"
+    },
+    {
+      "check": "tổng theo clip khớp summary",
+      "status": "PASS",
+      "detail": "clips: 3038 track / 3038 hình; summary: 3038 / 3038"
+    },
+    {
+      "check": "evidence_tracks có đúng một dòng / track, khóa clip+track_id duy nhất",
+      "status": "PASS",
+      "detail": "3038 dòng, 3038 khóa duy nhất"
+    },
+    {
+      "check": "phân bố lớp trong tracks khớp summary",
+      "status": "PASS",
+      "detail": "đo lại {'drivable': 563, 'lane': 863, 'road_curb': 567, 'traffic_light': 538, 'traffic_sign': 507}"
+    },
+    {
+      "check": "100% track đơn frame (điểm then chốt)",
+      "status": "PASS",
+      "detail": "3038/3038 track có first_frame == last_frame"
+    },
+    {
+      "check": "538 đèn thiếu color / 507 biển thiếu group",
+      "status": "PASS",
+      "detail": "đo lại color 538, group 507"
+    },
+    {
+      "check": "0 hình occluded trong bản xuất",
+      "status": "PASS",
+      "detail": "tổng occluded = 0"
+    },
+    {
+      "check": "overlap clip = C02 + C06",
+      "status": "PASS",
+      "detail": "['C02', 'C06']"
+    },
+    {
+      "check": "qc2_sheet là kiểm cấu trúc, không phải QC thị giác",
+      "status": "PASS",
+      "detail": "60 bản ghi · {'STRUCT-ATTR': 60} · chỉ clip riêng: True"
+    },
+    {
+      "check": "QC thị giác chính thức vẫn = 0 (< 60) → Hold đúng quy tắc",
+      "status": "PASS",
+      "detail": "formal_visual_qc_labels = 0"
+    },
+    {
+      "check": "đầu vào dẫn trong evidence_inputs có trên máy",
+      "status": "WARN",
+      "detail": "chỉ 1/13 có mặt; **thiếu 12**: run.json, sample_labels/C01_001/annotations.json, clips/C01/annotations.xml, … — bằng chứng chưa tự tái lập được, cần nộp kèm qua Drive (xem SUBMISSION.md §6)"
+    },
+    {
       "check": "TEAM.md khai 5 thành viên có MSSV",
       "status": "PASS",
       "detail": "5 mã học viên; khớp phương án 5 người của đề HTML"
@@ -135,5 +200,31 @@
       "status": "WARN",
       "detail": "TEAM.md mục 5 nói đã làm, nhưng `cvat_parser.json` không có tệp nào → chưa nộp XML vào repo/Drive (đang chặn điểm, xem SUBMISSION.md §5)"
     }
+  ],
+  "missing_referenced_files": [
+    "209_clip_084_review.xml",
+    "209_clip_086_team-gold.xml",
+    "clip052_huy.xml",
+    "clip084_tung.xml",
+    "clip086_hien.xml",
+    "clip086_huy.xml",
+    "clip086_tung.xml",
+    "clip174_hien.xml",
+    "clip198_phat.xml",
+    "clip224_phat.xml",
+    "clip406_vu.xml",
+    "clips/C01/annotations.xml",
+    "clips/C02/annotations.xml",
+    "clips/C03/annotations.xml",
+    "clips/C04/annotations.xml",
+    "clips/C05/annotations.xml",
+    "clips/C06/annotations.xml",
+    "clips/C07/annotations.xml",
+    "clips/C08/annotations.xml",
+    "clips/C09/annotations.xml",
+    "clips/C10/annotations.xml",
+    "run.json",
+    "sample_labels/C01_001/annotations.json",
+    "v1/clip084_tung.xml"
   ]
 }

@@ -1,6 +1,50 @@
 # Report Day 20 · Gán nhãn phần tử đường
 
-**Trạng thái HOLD · Cập nhật 05/12/2026 (lần 2).** Hồ sơ trên máy có đủ **11/11 file tổng hợp được nêu đích danh trong đề HTML**, 10 clip và 200 frame. Còn thiếu **6 XML** theo phương án 2 người gán, cùng mã form đã gửi và duyệt của coach. Một số file hiện có đang ở bản dự thảo hoặc chứa số đối chiếu thử.
+**Trạng thái HOLD · Cập nhật 05/12/2026 (lần 3).** Hồ sơ đã nạp **hai gói zip** mà nhóm đưa vào
+`submission/` và tách thành **ba dòng dữ liệu riêng biệt** (mục 0.5). Kiểm tự động hiện tại:
+**34 PASS · 5 WARN · 0 FAIL**, kèm danh sách **24 tệp được dẫn chứng nhưng chưa có trong repo**.
+
+## 0.5 Cập nhật 05/12 (lần 3) — nạp `submission.zip` + `3_reports_da_doi_ten.zip`
+
+Hai tệp zip giờ là một phần của gói nộp ([`submission/submission.zip`](submission/submission.zip),
+[`submission/3_reports_da_doi_ten.zip`](submission/3_reports_da_doi_ten.zip)); nội dung đã được
+giải ngân vào `submission/`, ba bản bị thay giữ ở [`submission/archive_team_package/`](submission/archive_team_package).
+
+**Hệ quả quan trọng nhất: hồ sơ đang chứa ba corpus khác nhau, và số liệu không được trộn.**
+
+| Dòng | Corpus | Frame/clip | Model pre-label | Số then chốt |
+|---|---|---:|---|---|
+| **A** | pool coach: `clip_052/084/086/174/198/224/406` (nhóm 209) | **50** | YOLOE-26s-seg (ByteTrack) | IAA v0 **0,98 / 0,89 / 0,87** → v1 **1,00**; QC 66 nhãn: 0 nặng, 3 nhẹ, 1 chờ → **Hold**; có team-gold `209_clip_086` |
+| **B** | YouTube `C01–C10` (`sources.csv`) | **20** | Mask2Former Swin-L (Mapillary, `run.json`) | **3.038 track = 3.038 hình**, **100% track đơn frame**, 538/538 đèn thiếu `color`, 507/507 biển thiếu `group`, 0 `occluded`, QC thị giác **0/60** |
+| **C** | audit đã commit (`cvat_export/*_ann1.xml`) | 20 | SAM2.1-B + Grounding DINO | 65 track / 1.067 hình; pre-label 404 track (1.633 thô → 1.627 hợp lệ) |
+
+Bốn điểm phải chốt với coach vì **tuyên bố và bằng chứng chưa khớp** — chi tiết ở
+[`submission/SUBMISSION.md`](submission/SUBMISSION.md) mục 5. Tóm tắt:
+
+1. `TEAM.md` mục 5 nói đã "chốt team-gold", nhưng team-gold thật thuộc **dòng A** và **chưa được commit**.
+2. "65 track/1.067 hình" (dòng C) và "3.038 track đơn frame" (dòng B) là **hai corpus**, không phải hai kết luận trái nhau.
+3. Ba corpus dùng **ba model khác nhau** → không được nói "model của nhóm" số ít.
+4. `iaa_report.md` dòng A tự khai 3 bản overlap sinh bởi **3 quy trình tự động** → đó là
+   **độ ổn định quy trình, không phải đồng thuận 3 người**.
+
+**Việc đã làm kỳ này**
+
+* Thêm `script/report_evidence.py`: đo lại và **đối chiếu** bộ `evidence_*` (không ghi đè).
+  Kết quả: `evidence_frames.csv` khớp **200/200** ở `clip/image/width/height/sha256`;
+  **`decoded_rgb_sha256` khác 200/200** → con số phụ thuộc bộ giải mã của môi trường gốc,
+  không dùng được làm vân ảnh chuẩn hoá giữa máy (kết luận "0 ảnh trùng" vẫn đúng vì dựa trên
+  hash tệp). Phần track **không đo lại được** vì thiếu 10 `clips/Cxx/annotations.xml`.
+* `consistency_check.py` thêm khối **đối chéo nội bộ evidence** (frames ↔ clips ↔ tracks ↔
+  summary ↔ qc2): **16 hạng mục đều PASS** — mọi bảng trong dòng B tự nhất quán.
+* `consistency_check.py` thêm khối **kiểm tuyên bố vs bằng chứng** và xuất danh sách
+  **24 tệp được dẫn chứng nhưng chưa có trong repo** (`missing_referenced_files`).
+* Viết lại [`submission/SUBMISSION.md`](submission/SUBMISSION.md) theo ba dòng dữ liệu;
+  thêm mục "Tái lập trên máy khác" vào
+  [`submission/evidence_report.md`](submission/evidence_report.md).
+
+**Nút chặn còn lại (không tự động được):** nộp 24 tệp đầu vào qua Drive lớp; lấy mã form +
+coach duyệt ≥ 1 CR; QC thị giác ≥ 60 nhãn do người không gán chấm; cập nhật `present.pdf`
+theo số của dòng A.
 
 ## 0. Cập nhật 05/12 (lần 2) — ba đính chính số và một lỗi thước đo
 
