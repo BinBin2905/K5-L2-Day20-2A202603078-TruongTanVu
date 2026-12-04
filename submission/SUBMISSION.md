@@ -118,3 +118,18 @@ Kiểm tra nhanh sau khi nạp: `python script/report_evidence.py` (so lại, kh
   nội bộ (mục 4). Số nào chưa đo thì ghi "chưa đo", không thay bằng 0.
 * **Chưa nộp dạng Release**: thiếu 24 tệp đầu vào, thiếu mã form + phê duyệt, QC thị giác dòng B vẫn 0/60.
 * Trạng thái đúng: **HOLD chờ hoàn thiện**.
+
+## 8. Lưu ý cho thành viên nhóm (lịch sử git đã viết lại)
+
+Ngày 05/12, bốn commit `d01dd04 / 3890a55 / b8f32ff / 1911af2` được **viết lại message** để bỏ dòng
+`Co-authored-by: Copilot` (theo yêu cầu nộp bài). **Nội dung file không đổi** — tree trước/sau đều là
+`d03aed8`, `git diff` giữa hai bản là rỗng.
+
+Nếu máy bạn đã pull các commit cũ, đồng bộ lại bằng:
+
+```powershell
+git fetch origin
+git reset --hard origin/main      # chỉ làm khi không có sửa đổi cục bộ chưa commit
+```
+
+Commit của các thành viên khác (`2e1673a` trở về trước) **không bị đụng tới**.
