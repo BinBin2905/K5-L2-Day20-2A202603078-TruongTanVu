@@ -2,7 +2,7 @@
 
 **Nhóm:** 033+066 · **Người lập hồ sơ:** Trương Tuấn Vũ (2A202603078) · **Cập nhật:** 05/12/2026
 **Trạng thái tổng:** **HOLD** (đúng quy tắc, không phải "đã đạt")
-**Kiểm tự động:** `python script/consistency_check.py` → **34 PASS · 5 WARN · 0 FAIL**
+**Kiểm tự động:** `python script/consistency_check.py` → **35 PASS · 5 WARN · 0 FAIL**
 ([`audit/consistency_check.json`](audit/consistency_check.json))
 
 ---
@@ -27,6 +27,14 @@ dòng B và ngược lại. Mỗi file đã ghi rõ thuộc dòng nào.
 
 Toàn bộ nội dung hai zip đã **giải ngân vào `submission/`**; ba file bị thay bản nằm ở
 [`archive_team_package/`](archive_team_package). Zip không phải để tải riêng.
+
+**Đối chiếu zip ↔ tệp đã giải ngân** (20/20 tệp có mặt, so SHA-256 từng tệp):
+
+| Kết quả | Số tệp | Ghi chú |
+|---|---:|---|
+| Khớp từng byte | 16 | `README.md`, `guideline_v0.md`, `guideline_v1.md`, `changelog.md`, `cr_form.csv`, `edge_cases.csv`, `clip_metadata.csv`, `decision.md`, `exit_ticket_retro.md`, `qc2_sheet.csv`, `evidence_clips/frames/tracks/inputs.csv`, `evidence_summary.json` |
+| **Khác có chủ đích** | 4 | `gold_report.md` · `iaa_report.md` · `prelabel_report.md` ← lấy bản mới từ `3_reports_da_doi_ten.zip` (bản trong `submission.zip` thuộc dòng B); `evidence_report.md` ← đã thêm mục "Tái lập trên máy khác (bổ sung 05/12)" |
+| Chưa giải ngân | 0 | — |
 
 ## 2. Theo đề HTML (mục 7 — "Gói nộp của nhóm")
 

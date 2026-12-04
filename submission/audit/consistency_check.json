@@ -1,7 +1,7 @@
 {
   "generated_from": "script/consistency_check.py",
   "summary": {
-    "PASS": 34,
+    "PASS": 35,
     "WARN": 5
   },
   "checks": [
@@ -189,6 +189,11 @@
       "check": "đầu vào dẫn trong evidence_inputs có trên máy",
       "status": "WARN",
       "detail": "chỉ 1/13 có mặt; **thiếu 12**: run.json, sample_labels/C01_001/annotations.json, clips/C01/annotations.xml, … — bằng chứng chưa tự tái lập được, cần nộp kèm qua Drive (xem SUBMISSION.md §6)"
+    },
+    {
+      "check": "toàn bộ tệp trong 2 zip đã giải ngân vào submission/",
+      "status": "PASS",
+      "detail": "22 tệp trong zip, 0 tệp chưa có, 4 tệp khác có chủ đích (bản dòng A + addendum evidence)"
     },
     {
       "check": "TEAM.md khai 5 thành viên có MSSV",

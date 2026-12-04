@@ -59,6 +59,10 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def load_json(rel: str):
     path = P.REPO / rel
     if not path.exists():
@@ -408,6 +412,35 @@ def list_missing_inputs() -> list[str]:
     return sorted(missing)
 
 
+def check_zip_extraction() -> None:
+    """Mọi tệp trong hai zip phải đã được giải ngân vào ``submission/``."""
+    zips = [p for p in (P.SUBMISSION / "submission.zip",
+                        P.SUBMISSION / "3_reports_da_doi_ten.zip") if p.exists()]
+    if not zips:
+        add("hai gói zip gốc có trong submission/", "WARN", "không thấy zip nào")
+        return
+    import zipfile
+
+    intentional = {"gold_report.md", "iaa_report.md", "prelabel_report.md", "evidence_report.md"}
+    total = absent = 0
+    for zp in zips:
+        with zipfile.ZipFile(zp) as zf:
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                total += 1
+                target = P.SUBMISSION / Path(info.filename).name
+                if not target.exists():
+                    absent += 1
+                elif sha_bytes(zf.read(info)) != sha_bytes(target.read_bytes()):
+                    if Path(info.filename).name not in intentional:
+                        add(f"zip {zp.name}:{Path(info.filename).name} khác bản giải ngân",
+                            "FAIL", "khác nhưng không nằm trong danh sách thay đổi có chủ đích")
+    add("toàn bộ tệp trong 2 zip đã giải ngân vào submission/", absent == 0,
+        f"{total} tệp trong zip, {absent} tệp chưa có, "
+        f"{len(intentional)} tệp khác có chủ đích (bản dòng A + addendum evidence)")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Đối chiếu số đã công bố với tệp nguồn")
     ap.add_argument("--json", type=Path, default=P.SUBMISSION / "audit" / "consistency_check.json")
@@ -422,6 +455,7 @@ def main(argv=None) -> int:
     check_label_config()
     check_media()
     check_evidence_corpus()
+    check_zip_extraction()
     check_claims_vs_evidence()
 
     counts = Counter(r["status"] for r in results)
