@@ -1,0 +1,139 @@
+{
+  "generated_from": "script/consistency_check.py",
+  "summary": {
+    "PASS": 22,
+    "WARN": 4
+  },
+  "checks": [
+    {
+      "check": "200 frame / 10 clip trong frame_alignment.json",
+      "status": "PASS",
+      "detail": "10 clip, 200 frame, 200 khớp theo mục matched_frames=200"
+    },
+    {
+      "check": "mốc thời gian cách đều 0,2 s",
+      "status": "PASS",
+      "detail": "tất cả 200 frame đúng"
+    },
+    {
+      "check": "chỉ số frame giải mã đúng bước 5 fps",
+      "status": "PASS",
+      "detail": "bước 6 trên 30 fps nguồn, không có bước lệch"
+    },
+    {
+      "check": "hash SHA-256 khớp ảnh trên đĩa (200 tệp)",
+      "status": "PASS",
+      "detail": "khớp toàn bộ"
+    },
+    {
+      "check": "bản gán 10 clip: 65 track",
+      "status": "PASS",
+      "detail": "65 track trên 10 tệp"
+    },
+    {
+      "check": "bản gán 10 clip: 1.067 hình nhãn",
+      "status": "PASS",
+      "detail": "1067 hình (visible_keyframes)"
+    },
+    {
+      "check": "pre-label 10 clip: 404 track",
+      "status": "PASS",
+      "detail": "404 track trên 10 tệp"
+    },
+    {
+      "check": "pre-label 10 clip: số hình khớp công bố",
+      "status": "PASS",
+      "detail": "1627 hình hợp lệ trong 10 tệp CVAT; `report.md`/`prelabel_report.md` ghi 1633 và nói đã loại 6 hình do lỗi hình học → 1633 − 6 = 1627, **khớp**, nhưng câu văn đang gộp hai số khác nhau (đính chính trong report.md)"
+    },
+    {
+      "check": "vòng gán có 2 round (v0, v1) cho 2 clip overlap",
+      "status": "PASS",
+      "detail": "4 tệp rounds/: rounds/v0/day20_c02_ann1.xml, rounds/v0/day20_c06_ann1.xml, rounds/v1/day20_c02_ann1.xml, rounds/v1/day20_c06_ann1.xml"
+    },
+    {
+      "check": "bản gán độc lập của người thứ hai (ann2)",
+      "status": "WARN",
+      "detail": "chưa có tệp ann2 nào — trùng khớp mục 4 của `report.md` (thiếu 6 XML: ann2 của C02/C06 ở v0 và v1, cùng 2 team-gold)"
+    },
+    {
+      "check": "team-gold cho hai clip overlap",
+      "status": "WARN",
+      "detail": "chưa có tệp gold nào trong audit — cần reviewer adjudicate sau Task 5"
+    },
+    {
+      "check": "CVAT release đã ghi nhận",
+      "status": "PASS",
+      "detail": "v2.81.0 @ fcd72d43"
+    },
+    {
+      "check": "C01 · 10 track đầu = 0 giữ / 3 sửa / 7 xóa",
+      "status": "PASS",
+      "detail": "đếm lại: {'edit': 3, 'delete': 7} trên 10 track first_ten"
+    },
+    {
+      "check": "C01 · 5 track bản rà thiếu đối ứng (missed)",
+      "status": "WARN",
+      "detail": "CSV chỉ liệt kê phía model; 3 track edit có draft_track, số missed = 5 phải tính từ phía bản rà → kiểm lại khi có XML ann1 C01"
+    },
+    {
+      "check": "404 track pre-label đều có dòng trong bảng",
+      "status": "PASS",
+      "detail": "404 dòng · accept 0 / edit 44 / delete 360"
+    },
+    {
+      "check": "tỉ lệ accept/edit/delete toàn bộ 404 track",
+      "status": "PASS",
+      "detail": "accept 0.0% · edit 10.9% · delete 89.1%"
+    },
+    {
+      "check": "mean_iou chỉ ghi trên cặp đã ghép",
+      "status": "PASS",
+      "detail": "44 cặp có mean_iou, trung bình 0.718"
+    },
+    {
+      "check": "10 nguồn CC BY đã xác minh",
+      "status": "PASS",
+      "detail": "10 dòng"
+    },
+    {
+      "check": "toàn bộ trạng thái = verified_cc_by",
+      "status": "PASS",
+      "detail": "10/10"
+    },
+    {
+      "check": "URL giấy phép khớp `sources.csv`",
+      "status": "PASS",
+      "detail": "10/10 khớp"
+    },
+    {
+      "check": "cvat_labels.json có đúng 5 lớp cốt lõi",
+      "status": "PASS",
+      "detail": "drivable, lane, road_curb, traffic_light, traffic_sign"
+    },
+    {
+      "check": "từ vựng thuộc tính nhất quán",
+      "status": "PASS",
+      "detail": "không có default ngoài danh sách, không trùng giá trị"
+    },
+    {
+      "check": "script dùng đúng cấu hình project của lớp",
+      "status": "PASS",
+      "detail": "cvat_xml.default_labels() nạp từ submission/cvat_labels.json · drivable: area_type∈['direct', 'alternative'] · lane: position∈['L1', 'R1', 'L2', 'R2', 'other'], style∈['solid', 'dashed'], color∈['white', 'yellow', 'other'], kind∈['single', 'double'] · road_curb: không có thuộc tính · traffic_light: color∈['unknown', 'red', 'yellow', 'green', 'off'] · traffic_sign: group∈['other', 'prohibitory', 'mandatory', 'warning', 'information', 'supplementary']"
+    },
+    {
+      "check": "media cục bộ đủ để chạy lại pipeline",
+      "status": "PASS",
+      "detail": "frames/ 200 ảnh, clips/ 10 mp4 (cả hai nằm trong .gitignore — người khác clone sẽ không có)"
+    },
+    {
+      "check": "TEAM.md khai 5 thành viên có MSSV",
+      "status": "PASS",
+      "detail": "5 mã học viên; khớp phương án 5 người của đề HTML"
+    },
+    {
+      "check": "Tuyên bố “team-gold đã chốt” trong TEAM.md có bằng chứng trong audit",
+      "status": "WARN",
+      "detail": "TEAM.md mục 5 nói đã làm, nhưng `cvat_parser.json` không có tệp nào → chưa nộp XML vào repo/Drive (đang chặn điểm, xem SUBMISSION.md §5)"
+    }
+  ]
+}

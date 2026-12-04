@@ -1,3 +1,7 @@
 .venv
 frames/
 clips/
+deliverables/
+Lab_Day_20.html
+__pycache__/
+*.pyc

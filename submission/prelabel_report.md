@@ -3,7 +3,11 @@
 Nguồn dùng để rà là `prelabel_5classes_tracks_200.zip`. Đã xác minh 40 hash trong manifest.
 Theo báo cáo trong ZIP, SAM2.1-B dùng điểm gợi ý và bộ nhớ video cho vùng đường, vạch và mép đường. Grounding DINO cho box đèn và biển, ghép ID theo IoU. Bản rà dùng các đề xuất trong ZIP và lưu bản đầu vào để đối chiếu.
 
-Đầu vào có 200 frame, 404 track và 1633 hình. Loại 6 hình khỏi phép ghép do hình học, ZIP gốc giữ làm bằng chứng.
+Đầu vào có 200 frame, 404 track và 1633 hình thô (1.627 hình hợp lệ sau khi loại 6 hình lỗi hình học). Loại 6 hình khỏi phép ghép do hình học, ZIP gốc giữ làm bằng chứng.
+
+> **Đọc kèm** [Tóm tắt toàn bộ 404 track](prelabel_acceptance_summary.md). Bảng dưới chỉ là
+> **10 track đầu của C01**; trên toàn bộ 404 track thì kết quả xấu hơn nhiều:
+> **0 accept · 44 edit · 360 delete (89,1%)**, và bản rà có **21/65 track (32,3%)** bị model bỏ sót.
 
 ## C01 · 20 frame
 

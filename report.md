@@ -1,6 +1,41 @@
 # Report Day 20 · Gán nhãn phần tử đường
 
-**Trạng thái HOLD · Cập nhật 05/12/2026.** Hồ sơ trên máy có đủ **11/11 file tổng hợp được nêu đích danh trong đề HTML**, 10 clip và 200 frame. Còn thiếu **6 XML** theo phương án 2 người gán, cùng mã form đã gửi và duyệt của coach. Một số file hiện có đang ở bản dự thảo hoặc chứa số đối chiếu thử.
+**Trạng thái HOLD · Cập nhật 05/12/2026 (lần 2).** Hồ sơ trên máy có đủ **11/11 file tổng hợp được nêu đích danh trong đề HTML**, 10 clip và 200 frame. Còn thiếu **6 XML** theo phương án 2 người gán, cùng mã form đã gửi và duyệt của coach. Một số file hiện có đang ở bản dự thảo hoặc chứa số đối chiếu thử.
+
+## 0. Cập nhật 05/12 (lần 2) — ba đính chính số và một lỗi thước đo
+
+Kiểm tự động: `python script/consistency_check.py` → **22 PASS · 4 WARN · 0 FAIL**
+([`submission/audit/consistency_check.json`](submission/audit/consistency_check.json)).
+
+1. **Đính chính số hình pre-label.** Mục 2 từng ghi "ZIP có 404 track, 1.633 hình". Con số
+   **1.633 là số hình thô trong ZIP**; số hình **hợp lệ** sau khi loại 6 hình lỗi hình học là
+   **1.627**, và đó là số đếm được trong 10 tệp `prelabel_cvat/*.xml`. Hai số không mâu thuẫn
+   nhưng câu văn trước gộp chúng làm một → đã tách rõ.
+2. **Số accept/edit/delete toàn bộ 404 track, thay vì 10 track đầu C01.** Đếm lại từ
+   `prelabel_acceptance.csv`: **0 accept (0%) · 44 edit (10,9%) · 360 delete (89,1%)**;
+   bản rà có **21/65 track (32,3%)** không có đối ứng trong pre-label.
+   Mẫu "10 track đầu" (0/3/7) **đánh giá lạc quan** vì 10 track đầu của mọi clip luôn là
+   `drivable` và các track dài; nhóm 313 track còn lại chỉ có 5% edit.
+   Kết luận đầy đủ ở [`submission/prelabel_acceptance_summary.md`](submission/prelabel_acceptance_summary.md).
+3. **`lane` và `road_curb` bị F1 = 0,000 do thước đo, không phải do bất đồng.** Ngưỡng
+   "IoU ≥ 0,5" áp cho polyline cho kết quả gần 0 ngay khi hai bên vẽ cùng một đường mà khác số
+   điểm/khoảng phủ. Đề HTML đã quy định thước đúng cho polyline là **độ lệch theo hàng ảnh ≤ 5 px**.
+   Đã đề xuất **CR-09** để đổi thước; `script/iaa_video.py` đã cài sẵn.
+4. **Ba sản phẩm mới** trong gói: [`SUBMISSION.md`](submission/SUBMISSION.md) (checklist theo đề
+   HTML + theo repo mẫu), [`clip_metadata.csv`](submission/clip_metadata.csv) (ghép
+   `sources.csv` × audit, có SHA-256 video), [`prelabel_acceptance_summary.md`](submission/prelabel_acceptance_summary.md).
+   Bổ sung [`edge_cases.csv`](submission/edge_cases.csv) 12 ca, [`change_requests.csv`](submission/change_requests.csv)
+   9 form, [`guideline_v1.md`](submission/guideline_v1.md) + [`changelog.md`](submission/changelog.md),
+   [`iaa_report.md`](submission/iaa_report.md), [`gold_report.md`](submission/gold_report.md),
+   [`qc2_sheet.csv`](submission/qc2_sheet.csv) + [`qc2_codes.md`](submission/qc2_codes.md),
+   [`TEAM.md`](TEAM.md) (ở gốc repo), [`session.md`](submission/session.md), [`present.md`](submission/present.md)
+   + [`present.pdf`](submission/present.pdf), [`guideline_v1.pdf`](submission/guideline_v1.pdf).
+5. **Bộ công cụ `script/` nay bám đúng cấu hình project.** `cvat_xml.default_labels()` nạp trực tiếp
+   [`submission/cvat_labels.json`](submission/cvat_labels.json) (`area_type`, `position` L1/R1/L2/R2,
+   `group` prohibitory/information/supplementary, `road_curb` không thuộc tính);
+   `validate_cvat.py` chặn mọi tệp khai báo thuộc tính/dải giá trị lạ.
+   [`deliverables/`](deliverables) được giáng cấp thành **phụ lục tooling** (pipeline dự phòng
+   heuristic + kiểm luồng), **không phải** một phần của gói nộp.
 
 ## 1. Dữ liệu và bản gán
 
@@ -27,8 +62,12 @@
 ## 2. Báo cáo pre-label · C01
 
 - **Model trong ZIP đầu vào** gồm SAM2.1-B cho vùng, vạch và mép đường, cùng Grounding DINO cho đèn và biển.
-- ZIP có **404 track, 1.633 hình**. Đã xác minh 40 hash và loại 6 hình không hợp lệ khỏi phép ghép.
-- Bảng tỷ lệ dùng **10 track đầu của C01**. Số bỏ sót tính trên các track bản rà C01 thiếu đối ứng khi so với toàn bộ đề xuất của clip.
+- ZIP có **404 track, 1.633 hình thô**; **1.627 hình hợp lệ** sau khi loại 6 hình lỗi hình học.
+  Đã xác minh 40 hash và loại 6 hình không hợp lệ khỏi phép ghép.
+- Bảng tỷ lệ dưới đây dùng **10 track đầu của C01** — xem mục 0.2 để biết vì sao con số toàn bộ
+  (0 accept / 44 edit / 360 delete trên 404 track) khác hẳn và chi tiết ở
+  [Tóm tắt toàn bộ 404 track](submission/prelabel_acceptance_summary.md).
+- Số bỏ sót tính trên các track bản rà C01 thiếu đối ứng khi so với toàn bộ đề xuất của clip.
 
 | Giữ | Sửa | Xóa khỏi bản rà | Bỏ sót |
 |---:|---:|---:|---:|
@@ -110,6 +149,14 @@ Repo mẫu có **10 file nội dung trong `submission/`**, thêm 2 file giữ th
 
 `SUBMISSION.md` của họ dùng pool do coach phân, clip **50 frame** và một overlap clip. Đề HTML bạn gửi dùng **10 × 20 frame**, hai overlap clip và nộp bộ dữ liệu qua Drive. Bố cục report ở trên theo cách họ trình bày bảng pre-label và chỉ số từng lớp. Danh sách thiếu ở mục 4 theo đề HTML của bạn. [Mẫu pre-label](https://github.com/kminhphu/K5-L2-DAY20-Nhom57-SVM/blob/833689417126ef6c2fd8d04acf3f9029300a3e48/submission/prelabel_report.md) · [Mẫu IAA v0](https://github.com/kminhphu/K5-L2-DAY20-Nhom57-SVM/blob/833689417126ef6c2fd8d04acf3f9029300a3e48/submission/iaa_v0.md) · [Checklist repo mẫu](https://github.com/kminhphu/K5-L2-DAY20-Nhom57-SVM/blob/833689417126ef6c2fd8d04acf3f9029300a3e48/SUBMISSION.md)
 
-Nếu coach yêu cầu thêm đúng bộ tên file của repo mẫu, trên máy chưa có bốn tên **`session.md`**, **`TEAM.md`**, **`clip_metadata.csv`** và **`gold_report.md`**. Hiện `sources.csv` đã giữ phần lớn thông tin nguồn thay cho `clip_metadata.csv`. Bộ XML pre-label và bản rà nằm trong các thư mục tương ứng của gói. Mã CR chính thức và exit ticket vẫn cần theo kênh lớp.
+Bộ tên file của repo mẫu **nay đã đủ** trong gói này: [`session.md`](submission/session.md)
+(cập nhật 05/12), [`TEAM.md`](TEAM.md) (5 thành viên + MSSV + phân công),
+[`clip_metadata.csv`](submission/clip_metadata.csv) (ghép `sources.csv` × audit, có SHA-256 video),
+[`gold_report.md`](submission/gold_report.md), [`SUBMISSION.md`](submission/SUBMISSION.md),
+[`iaa_report.md`](submission/iaa_report.md) (vai trò của `iaa_v0.md`/`iaa_v1.md` của nhóm bạn),
+[`guideline_v1.pdf`](submission/guideline_v1.pdf) và [`present.pdf`](submission/present.pdf).
+Riêng `clip_metadata.csv` **không thay** `sources.csv`: nó là bản nhìn từ phía audit
+(mốc cắt, giấy phép đã xác minh, số track model, số track bản rà), còn `sources.csv` là nhật ký nguồn gốc.
+**Vẫn còn thiếu theo kênh lớp:** mã CR chính thức và xác nhận exit ticket cá nhân.
 
 Kết quả trên lấy từ bộ dữ liệu nội bộ của lớp. GitHub lưu các báo cáo, thống kê và bằng chứng kiểm đã chốt. [Memo quyết định](submission/decision.md) · [Kiểm XML CVAT](submission/audit/cvat_parser.json)
