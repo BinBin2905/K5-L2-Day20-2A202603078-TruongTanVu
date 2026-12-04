@@ -2,8 +2,11 @@
 
 **Nhóm:** 033+066 · **Người lập hồ sơ:** Trương Tuấn Vũ (2A202603078) · **Cập nhật:** 05/12/2026
 **Trạng thái tổng:** **HOLD** (đúng quy tắc, không phải "đã đạt")
-**Kiểm tự động:** `python script/consistency_check.py` → **35 PASS · 5 WARN · 0 FAIL**
-([`audit/consistency_check.json`](audit/consistency_check.json))
+**Kiểm tự động:**
+- `python script/consistency_check.py` → **35 PASS · 5 WARN · 0 FAIL**
+  ([`audit/consistency_check.json`](audit/consistency_check.json))
+- `python script/audit_numbers.py` → **37 OK · 0 FAIL** (audit số độc lập: zip, evidence,
+  ngưỡng đề HTML, giấy phép, mã hoá)
 
 ---
 
@@ -22,19 +25,21 @@ dòng B và ngược lại. Mỗi file đã ghi rõ thuộc dòng nào.
 
 | Tệp | Bên trong | Vai trò |
 |---|---|---|
-| [`submission.zip`](submission.zip) (51.822 B) | 17 file hồ sơ dòng B (README, guideline v0/v1, changelog, cr_form, edge_cases, clip_metadata, decision, exit_ticket_retro, 3 báo cáo, qc2_sheet, 5 tệp evidence) | **Bản gốc nguyên khối** của hồ sơ cá nhân — bằng chứng nguồn gốc |
+| [`submission.zip`](submission.zip) (51.822 B) | **19 file** hồ sơ dòng B (README, guideline v0/v1, changelog, cr_form, edge_cases, clip_metadata, decision, exit_ticket_retro, 3 báo cáo, qc2_sheet, 5 tệp evidence) | **Bản gốc nguyên khối** của hồ sơ cá nhân — bằng chứng nguồn gốc |
 | [`3_reports_da_doi_ten.zip`](3_reports_da_doi_ten.zip) (5.666 B) | `gold_report.md`, `iaa_report.md`, `prelabel_report.md` | **Ba báo cáo bản cuối** (dòng A) |
 
-Toàn bộ nội dung hai zip đã **giải ngân vào `submission/`**; ba file bị thay bản nằm ở
+Toàn bộ nội dung hai zip đã **giải ngân vào `submission/`**; 9 bản bị thay nằm ở
 [`archive_team_package/`](archive_team_package). Zip không phải để tải riêng.
 
-**Đối chiếu zip ↔ tệp đã giải ngân** (20/20 tệp có mặt, so SHA-256 từng tệp):
+**Đối chiếu zip ↔ tệp đã giải ngân** (kiểm SHA-256 từng tệp, chạy lại bằng
+`python script/audit_numbers.py`):
 
 | Kết quả | Số tệp | Ghi chú |
 |---|---:|---|
-| Khớp từng byte | 16 | `README.md`, `guideline_v0.md`, `guideline_v1.md`, `changelog.md`, `cr_form.csv`, `edge_cases.csv`, `clip_metadata.csv`, `decision.md`, `exit_ticket_retro.md`, `qc2_sheet.csv`, `evidence_clips/frames/tracks/inputs.csv`, `evidence_summary.json` |
-| **Khác có chủ đích** | 4 | `gold_report.md` · `iaa_report.md` · `prelabel_report.md` ← lấy bản mới từ `3_reports_da_doi_ten.zip` (bản trong `submission.zip` thuộc dòng B); `evidence_report.md` ← đã thêm mục "Tái lập trên máy khác (bổ sung 05/12)" |
-| Chưa giải ngân | 0 | — |
+| Tổng số tệp trong 2 zip | **22** | `submission.zip` 19 + `3_reports_da_doi_ten.zip` 3 |
+| **Khớp từng byte** | **18** | gồm cả 3 tệp của `3_reports_da_doi_ten.zip` (đang là bản hiện hành) và 15 tệp khác |
+| **Khác có chủ đích** | **4** | `gold_report.md` · `iaa_report.md` · `prelabel_report.md` ← lấy bản **dòng A** từ `3_reports_da_doi_ten.zip`, nên bản dòng B trong `submission.zip` bị thay; `evidence_report.md` ← đã thêm mục "Tái lập trên máy khác (bổ sung 05/12)" |
+| Chưa giải ngân | **0** | — |
 
 ## 2. Theo đề HTML (mục 7 — "Gói nộp của nhóm")
 

@@ -51,6 +51,7 @@ clips/  frames/    10 clip (4 s @ 5 fps) và 200 ảnh 1280×720 — **không co
 
 ```powershell
 python script/consistency_check.py                   # 35 PASS · 5 WARN · 0 FAIL + danh sách 24 tệp thiếu
+python script/audit_numbers.py                       # 37 OK · 0 FAIL — audit số độc lập
 python script/report_evidence.py                     # đo lại evidence và đối chiếu (không ghi đè)
 python script/build_submission_csvs.py               # dựng 4 CSV nhóm từ nguồn trong repo
 python script/make_pdf.py submission/guideline_v1.md submission/present.md

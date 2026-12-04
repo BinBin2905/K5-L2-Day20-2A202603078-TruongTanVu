@@ -1,8 +1,9 @@
 # Report Day 20 · Gán nhãn phần tử đường
 
-**Trạng thái HOLD · Cập nhật 05/12/2026 (lần 3).** Hồ sơ đã nạp **hai gói zip** mà nhóm đưa vào
+**Trạng thái HOLD · Cập nhật 05/12/2026 (lần 4).** Hồ sơ đã nạp **hai gói zip** mà nhóm đưa vào
 `submission/` và tách thành **ba dòng dữ liệu riêng biệt** (mục 0.5). Kiểm tự động hiện tại:
-**35 PASS · 5 WARN · 0 FAIL**, kèm danh sách **24 tệp được dẫn chứng nhưng chưa có trong repo**.
+**35 PASS · 5 WARN · 0 FAIL** (`consistency_check.py`) và **37 OK · 0 FAIL** (`audit_numbers.py`),
+kèm danh sách **24 tệp được dẫn chứng nhưng chưa có trong repo**.
 
 ## 0.5 Cập nhật 05/12 (lần 3) — nạp `submission.zip` + `3_reports_da_doi_ten.zip`
 
